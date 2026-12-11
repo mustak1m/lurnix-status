@@ -351,6 +351,25 @@
         padding: 16px 18px;
         color: var(--muted);
       }
+      .next-check {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+
+      .next-check span {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .next-check strong {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
       footer {
         margin-top: 36px;
         font-size: 13px;
@@ -396,8 +415,11 @@
         </div>
       </section>
 
-      <footer>
-        <span id="next-check-timer">05:00</span>
+      <footer id="footer">
+        <div class="next-check">
+          <span>Next check in</span>
+          <strong id="next-check-timer">05:00</strong>
+        </div>
       </footer>
     </main>
 
