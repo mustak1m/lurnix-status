@@ -471,22 +471,27 @@
       const toSec = (v) =>
         typeof v === "number" ? v : Math.floor(new Date(v).getTime() / 1000);
       const stamp = (s) => {
-        // 2026-11-06 12:49:05 in Bangladesh time
-        const p = Object.fromEntries(
-          new Intl.DateTimeFormat("en-CA", {
-            ...tz,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hourCycle: "h23",
-          })
-            .formatToParts(new Date(s * 1000))
-            .map((x) => [x.type, x.value]),
-        );
-        return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+        const date = new Date(s * 1000);
+
+        const formatted = new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "2-digit",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).format(date);
+
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZoneName: "longOffset",
+        }).formatToParts(date);
+
+        const offset =
+          parts
+            .find((p) => p.type === "timeZoneName")
+            ?.value?.replace("GMT", "GMT") ?? "GMT";
+
+        return `Last updated on ${formatted} ${offset}`;
       };
       const dayTitle = (s) =>
         new Date(s * 1000).toLocaleDateString("en-US", {
