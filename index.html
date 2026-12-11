@@ -239,50 +239,113 @@
         display: block;
       }
 
-      .day {
-        margin: 22px 0 8px;
-        font-size: 14px;
-        color: var(--muted);
-        font-weight: 500;
+      .inc {
+        padding: 16px 18px;
       }
-      .entries {
-        padding: 6px 18px;
-      }
-      .entry {
-        position: relative;
-        padding: 12px 0 12px 18px;
-      }
-      .entry + .entry {
+      .inc + .inc {
         border-top: 1px solid var(--line);
       }
-      .entry::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 14px;
-        bottom: 14px;
-        width: 4px;
-        border-radius: 4px;
-        background: var(--c);
+      .inc-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
       }
-      .entry h3 {
+      .inc-head h3 {
         margin: 0;
-        font-size: 16px;
+        font-size: 15.5px;
         font-weight: 600;
       }
-      .entry p {
-        margin: 3px 0 8px;
+      .inc-sub {
+        margin-top: 2px;
+        font-size: 13px;
         color: var(--muted);
       }
-      .entry small {
-        display: block;
+      .pill {
+        flex: none;
+        padding: 2px 9px;
+        border-radius: 99px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--c);
+        background: color-mix(in srgb, var(--c) 14%, transparent);
+      }
+      .tl {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tl li {
+        position: relative;
+        padding: 0 0 12px 20px;
+      }
+      .tl li:last-child {
+        padding-bottom: 0;
+      }
+      .tl li::before {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 6px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      .tl li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 7px;
+        top: 19px;
+        bottom: 2px;
+        width: 1px;
+        background: var(--line);
+      }
+      .tl b {
+        font-weight: 600;
+        font-size: 13.5px;
+        color: var(--c);
+      }
+      .tl p {
+        margin: 1px 0 2px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .tl time,
+      .inc-auto time {
         font-size: 12.5px;
         color: var(--muted);
         font-variant-numeric: tabular-nums;
       }
-      .entry.auto h3 {
-        font-size: 15px;
-        font-weight: 500;
+      .inc-auto {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .inc-auto span {
+        font-size: 14.5px;
+      }
+      .inc-auto span::before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin: 0 9px 1px 0;
+        border-radius: 50%;
+        background: var(--c);
+      }
+      .more {
+        margin-top: 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 14px;
+        background: var(--panel);
+        color: var(--text);
+        font: inherit;
+        font-size: 13.5px;
+        cursor: pointer;
       }
       .empty {
         padding: 16px 18px;
@@ -542,104 +605,124 @@
       }
 
       // ---- incidents ----
-      // Written incidents come from incidents.json. Each update becomes one entry,
-      // like "HD-1 Outage" followed later by "HD-1 Outage (Resolved)".
-      function incidentEntries() {
-        const entries = [];
+      // One card per written incident (its updates as a timeline, newest
+      // first) and one line per outage UptimeRobot detected on its own.
+      const STATUS_NAME = {
+        investigating: "Investigating",
+        identified: "Identified",
+        monitoring: "Monitoring",
+        resolved: "Resolved",
+        maintenance: "Maintenance",
+      };
+      const PAGE = 8;
+      let shown = PAGE;
+      const clock = (s) =>
+        new Date(s * 1000).toLocaleTimeString("en-GB", {
+          ...tz,
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      const when = (s) => `${dayTitle(s)}, ${clock(s)}`;
 
-        // Written incidents are stored in D1 and returned by /api/incidents.
-        for (const inc of incidents) {
-          const updates = [...(inc.updates || [])].sort(
-            (a, b) => toSec(a.at) - toSec(b.at),
-          );
-          updates.forEach((u) => {
-            const style =
-              INCIDENT_STYLE[u.status] || INCIDENT_STYLE.investigating;
-            entries.push({
-              at: toSec(u.at),
-              title: inc.title + style.suffix,
-              message: u.message,
-              color: style.color,
-              created: toSec(u.at),
-              service: inc.service || "",
-              until: u.until ? toSec(u.until) : null,
-            });
-          });
-        }
+      function incidentItems() {
+        const items = incidents
+          .map((inc) => {
+            const ups = [...(inc.updates || [])]
+              .map((u) => ({ ...u, at: toSec(u.at) }))
+              .sort((a, b) => b.at - a.at);
+            return ups.length && { kind: "written", inc, ups, at: ups[0].at };
+          })
+          .filter(Boolean);
 
         if (SHOW_AUTO_OUTAGES && status) {
           for (const o of status.outages || []) {
-            // Avoid duplicate entries only when a written incident for the same
-            // service was posted within one hour of the detected outage.
-            const relatedUpdates = incidents
-              .filter((inc) =>
-                inc.service === o.name || inc.service === "Multiple services",
-              )
-              .flatMap((inc) => (inc.updates || []).map((u) => toSec(u.at)));
-            if (relatedUpdates.some((t) => Math.abs(t - o.start) < 3600)) continue;
-
-            const duration = o.ongoing
-              ? Math.max(0, Math.floor(Date.now() / 1000) - o.start)
-              : Math.max(0, o.end - o.start);
-
-            entries.push({
-              at: o.start,
-              auto: true,
-              color: o.ongoing ? "var(--down)" : "var(--muted)",
-              title: `${o.name} ${o.ongoing ? "is down" : "outage"}`,
-              message: o.ongoing
-                ? "Detected automatically. The service is still down."
-                : "Detected automatically. Service recovered.",
-              created: o.start,
-              recovered: o.ongoing ? null : o.end,
-              duration,
-            });
+            const covered = incidents.some(
+              (inc) =>
+                (inc.service === o.name || inc.service === "Multiple services") &&
+                (inc.updates || []).some((u) => Math.abs(toSec(u.at) - o.start) < 3600),
+            );
+            if (!covered) items.push({ kind: "auto", o, at: o.start });
           }
         }
+        return items.sort((a, b) => b.at - a.at);
+      }
 
-        return entries.sort((a, b) => b.at - a.at);
+      function writtenCard({ inc, ups }) {
+        const latest = ups[0];
+        const style = INCIDENT_STYLE[latest.status] || INCIDENT_STYLE.investigating;
+        const el = h("article", "inc");
+        const head = h("div", "inc-head");
+        const titles = h("div");
+        titles.append(h("h3", null, inc.title));
+        const first = ups[ups.length - 1].at;
+        const sub = [inc.service, dayTitle(first)];
+        if (latest.status === "resolved" && ups.length > 1)
+          sub.push(`lasted ${fmtDur(latest.at - first)}`);
+        titles.append(h("div", "inc-sub", sub.filter(Boolean).join(", ")));
+        const pill = h("span", "pill", STATUS_NAME[latest.status] || latest.status);
+        pill.style.setProperty("--c", style.color);
+        head.append(titles, pill);
+
+        const tl = h("ol", "tl");
+        for (const u of ups) {
+          const li = h("li");
+          li.style.setProperty(
+            "--c",
+            (INCIDENT_STYLE[u.status] || INCIDENT_STYLE.investigating).color,
+          );
+          li.append(h("b", null, STATUS_NAME[u.status] || u.status));
+          li.append(h("p", null, u.message));
+          let t = when(u.at);
+          if (u.until) t += `, until ${clock(toSec(u.until))}`;
+          li.append(h("time", null, t));
+          tl.append(li);
+        }
+        el.append(head, tl);
+        return el;
+      }
+
+      function autoLine({ o }) {
+        const el = h("article", "inc inc-auto");
+        const now = Math.floor(Date.now() / 1000);
+        el.style.setProperty("--c", o.ongoing ? "var(--down)" : "var(--muted)");
+        el.append(
+          h(
+            "span",
+            null,
+            o.ongoing
+              ? `${o.name} has been down for ${fmtDur(now - o.start)}`
+              : `${o.name} was down for ${fmtDur(o.end - o.start)}`,
+          ),
+          h(
+            "time",
+            null,
+            o.ongoing
+              ? `Since ${when(o.start)}`
+              : `${when(o.start)} to ${clock(o.end)}`,
+          ),
+        );
+        el.title = "Detected automatically by our monitoring";
+        return el;
       }
 
       function renderIncidents() {
         const box = $("incidents");
         box.replaceChildren();
-        const entries = incidentEntries();
-        if (!entries.length) {
-          const g = h("div", "group");
-          g.append(h("div", "empty", "No incidents reported."));
-          box.append(g);
-        }
-        let lastDay = "",
-          group = null;
-        for (const e of entries) {
-          const day = dayTitle(e.at);
-          if (day !== lastDay) {
-            box.append(h("div", "day", day));
-            group = h("div", "group entries");
-            box.append(group);
-            lastDay = day;
-          }
-          const item = h("div", `entry${e.auto ? " auto" : ""}`);
-          item.style.setProperty("--c", e.color);
-          item.append(h("h3", null, e.title));
-          if (e.message) item.append(h("p", null, e.message));
-          if (e.auto) {
-            item.append(h("small", null, `Started: ${stamp(e.created)}`));
-            if (e.recovered) {
-              item.append(h("small", null, `Recovered: ${stamp(e.recovered)}`));
-              item.append(h("small", null, `Total downtime: ${fmtDur(e.duration)}`));
-            } else {
-              item.append(h("small", null, "Recovery: Still ongoing"));
-              item.append(h("small", null, `Ongoing for: ${fmtDur(e.duration)}`));
-            }
-          } else {
-            if (e.service)
-              item.append(h("small", null, `Affected service: ${e.service}`));
-            if (e.until)
-              item.append(h("small", null, `Until: ${stamp(e.until)}`));
-            item.append(h("small", null, `Posted: ${stamp(e.created)}`));
-          }
-          group.append(item);
+        const items = incidentItems();
+        const list = h("div", "group");
+        if (!items.length)
+          list.append(h("div", "empty", "No incidents in the last 30 days."));
+        for (const it of items.slice(0, shown))
+          list.append(it.kind === "written" ? writtenCard(it) : autoLine(it));
+        box.append(list);
+        if (items.length > shown) {
+          const btn = h("button", "more", `Show ${Math.min(PAGE, items.length - shown)} older`);
+          btn.type = "button";
+          btn.onclick = () => {
+            shown += PAGE;
+            renderIncidents();
+          };
+          box.append(btn);
         }
 
         // Open (not yet resolved) written incidents also show under the headline.
@@ -650,15 +733,13 @@
             (a, b) => toSec(b.at) - toSec(a.at),
           )[0];
           if (!last || last.status === "resolved") continue;
-          // Maintenance is shown only until its "until" time (or for 24 hours if none is set).
           if (
             last.status === "maintenance" &&
             Date.now() / 1000 >
               (last.until ? toSec(last.until) : toSec(last.at) + 86400)
           )
             continue;
-          const style =
-            INCIDENT_STYLE[last.status] || INCIDENT_STYLE.investigating;
+          const style = INCIDENT_STYLE[last.status] || INCIDENT_STYLE.investigating;
           const n = h("div", "notice");
           n.style.setProperty("--c", style.color);
           n.append(h("b", null, inc.title + style.suffix), last.message || "");

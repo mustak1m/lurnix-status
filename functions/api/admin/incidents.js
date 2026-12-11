@@ -59,6 +59,17 @@ export async function onRequestPost({ request, env }) {
   try {
     const body = await request.json();
     const action = String(body.action || "");
+
+    if (action === "delete") {
+      const id = String(body.id || "").trim();
+      if (!id) return json({ error: "Incident ID is required." }, 400);
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM incident_updates WHERE incident_id = ?").bind(id),
+        env.DB.prepare("DELETE FROM incidents WHERE id = ?").bind(id),
+      ]);
+      return json({ success: true });
+    }
+
     const status = String(body.status || "");
     const message = String(body.message || "").trim();
 

@@ -1,485 +1,325 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Incident Manager — Lurnix Status</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #111318;
-      --panel: #181b21;
-      --line: #262a33;
-      --text: #e8eaf0;
-      --muted: #9aa0ad;
-      --accent: #8c9eff;
-      --green: #45c08a;
-      --red: #ec6767;
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Incidents · Lurnix Status admin</title>
+<link rel="icon" href="/assets/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111318;--panel:#181b21;--raise:#1e222a;--line:#262a33;--text:#e8eaf0;--muted:#9aa0ad;--accent:#8c9eff;--action:#5269d9;--action-h:#4358c7;--up:#45c08a;--warn:#e2b24f;--down:#ec6767;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14.5px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:0;border-radius:10px;padding:9px 15px;background:var(--action);color:#fff;font-weight:500;cursor:pointer}
+.btn:hover{background:var(--action-h)}
+.btn:disabled{opacity:.55;cursor:wait}
+.ghost{background:none;border:1px solid var(--line);color:var(--text)}
+.ghost:hover{background:var(--raise)}
+.danger{background:none;border:1px solid color-mix(in srgb,var(--down) 40%,var(--line));color:var(--down)}
+.danger:hover{background:color-mix(in srgb,var(--down) 12%,transparent)}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;margin:16px 0 6px;font-size:13px;color:var(--muted);font-weight:500}
+.muted{color:var(--muted)}
 
-    * { box-sizing: border-box; }
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px}
+#login img{width:40px;height:40px;border-radius:10px}
+#login h1{margin:14px 0 4px;font-size:20px}
+#login .btn{width:100%;margin-top:16px}
 
-    body {
-      margin: 0;
-      padding: 32px 18px;
-      background: var(--bg);
-      color: var(--text);
-      font: 15px/1.55 Geist, system-ui, sans-serif;
-    }
+/* app */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600}
+.brand img{width:28px;height:28px;border-radius:8px}
+.brand span{color:var(--muted);font-weight:500}
+header nav{display:flex;gap:8px;align-items:center}
+header a{color:var(--muted);text-decoration:none;font-size:13.5px;padding:8px 10px}
+header a:hover{color:var(--text)}
+.layout{display:grid;grid-template-columns:330px 1fr;min-height:calc(100vh - 61px)}
+aside{border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:12px}
+.filters{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}
+.filters button{border:0;background:none;padding:5px 12px;border-radius:8px;color:var(--muted);cursor:pointer;font-size:13px}
+.filters button[aria-pressed="true"]{background:var(--raise);color:var(--text)}
+.list{display:flex;flex-direction:column;gap:4px}
+.item{display:block;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:11px 12px;cursor:pointer}
+.item:hover{background:var(--panel)}
+.item[aria-current="true"]{background:var(--panel);border-color:var(--line)}
+.item strong{display:block;font-weight:600;font-size:14px}
+.item small{color:var(--muted);font-size:12.5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.empty{padding:24px 12px;color:var(--muted);font-size:13.5px}
+section.pane{padding:26px 32px 48px;max-width:760px;width:100%}
+.pane h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.pane-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px}
+.card h3{margin:0;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 
-    main { max-width: 720px; margin: auto; }
+/* status chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label{margin:0;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;color:var(--text);font-size:13.5px;cursor:pointer}
+.chips label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.chips input:checked+label{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.chips input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.until[hidden]{display:none}
+.actions{display:flex;gap:8px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.hint{font-size:12.5px;color:var(--muted);margin-top:6px}
 
-    a { color: var(--accent); }
+/* timeline */
+.tl{list-style:none;margin:16px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 16px 22px}
+.tl li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:7px;top:19px;bottom:3px;width:1px;background:var(--line)}
+.tl b{color:var(--c);font-size:13.5px}
+.tl p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.tl time{font-size:12.5px;color:var(--muted)}
 
-    h1 { font-size: 26px; margin: 0; }
-    h2 { font-size: 18px; margin: 0 0 14px; }
-
-    .muted { color: var(--muted); }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
-      margin: 18px 0;
-    }
-
-    label {
-      display: block;
-      margin: 14px 0 5px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font: inherit;
-    }
-
-    textarea {
-      min-height: 100px;
-      resize: vertical;
-    }
-
-    button {
-      margin-top: 14px;
-      padding: 10px 16px;
-      border: 0;
-      border-radius: 8px;
-      background: #5269d9;
-      color: white;
-      font: inherit;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      opacity: .55;
-      cursor: wait;
-    }
-
-    .secondary { background: #343944; margin-left: 8px; }
-    .danger { background: #923d48; }
-
-    .incident {
-      padding: 14px 0;
-      border-top: 1px solid var(--line);
-    }
-
-    .incident:first-child { border-top: 0; }
-    .incident strong { display: block; }
-    .incident small { color: var(--muted); }
-
-    .incident p {
-      margin: 7px 0;
-      color: var(--muted);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    #result {
-      min-height: 24px;
-      color: var(--green);
-    }
-
-    .error { color: var(--red) !important; }
-
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    #dashboard[hidden],
-    #loginPanel[hidden] {
-      display: none;
-    }
-  </style>
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:var(--raise);border:1px solid var(--line);font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+#toast.err{border-color:var(--down);color:var(--down)}
+[hidden]{display:none!important}
+@media (max-width:820px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}section.pane{padding:22px 18px 40px}.row2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
 </head>
-
 <body>
-<main>
 
-  <div class="toolbar">
-    <h1>Incident Manager</h1>
-    <a href="/">View public status page</a>
-  </div>
+<div id="login">
+  <form id="loginForm">
+    <img src="/assets/logo.png" alt="">
+    <h1>Status admin</h1>
+    <p class="muted" style="margin:0">Sign in to post and update incidents.</p>
+    <label for="password">Admin password</label>
+    <input id="password" type="password" autocomplete="current-password" required autofocus>
+    <button class="btn" id="loginBtn">Sign in</button>
+    <p id="loginMsg" class="hint" role="status"></p>
+  </form>
+</div>
 
-  <p class="muted">
-    Lurnix Academy · Timestamps are recorded automatically and displayed in Bangladesh time.
-  </p>
+<div id="app" hidden>
+  <header>
+    <div class="brand"><img src="/assets/logo.png" alt=""> Lurnix Academy <span>Status admin</span></div>
+    <nav><a href="/" target="_blank" rel="noopener">View status page</a><button class="btn ghost" id="logout" type="button">Sign out</button></nav>
+  </header>
+  <div class="layout">
+    <aside>
+      <button class="btn" id="newBtn" type="button">New incident</button>
+      <div class="filters" role="group" aria-label="Filter">
+        <button type="button" data-f="open" aria-pressed="true">Open</button>
+        <button type="button" data-f="all" aria-pressed="false">All</button>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
 
-  <!-- LOGIN -->
-  <section class="panel" id="loginPanel">
-    <h2>Admin login</h2>
-    <p class="muted">Enter your administrator password to continue.</p>
-
-    <form id="loginForm">
-      <label for="password">Admin password</label>
-      <input
-        id="password"
-        type="password"
-        autocomplete="current-password"
-        required
-        autofocus
-      >
-      <button type="submit" id="loginButton">Login</button>
-    </form>
-
-    <p id="loginResult" role="status" aria-live="polite"></p>
-  </section>
-
-  <!-- DASHBOARD -->
-  <div id="dashboard" hidden>
-
-    <div class="toolbar">
-      <p class="muted">Authenticated administrator</p>
-      <button type="button" class="secondary" id="logoutButton">
-        Logout
-      </button>
-    </div>
-
-    <section class="panel">
-      <h2>Publish a new incident</h2>
-
-      <form id="createForm">
-
-        <label for="title">Incident title</label>
-        <input id="title" maxlength="120" required
-          placeholder="e.g. Video Server outage">
-
+    <!-- new incident -->
+    <section class="pane" id="createPane">
+      <h2>New incident</h2>
+      <p class="muted" style="margin:4px 0 0">It goes live on the status page as soon as you publish.</p>
+      <form class="card" id="createForm">
+        <label for="title" style="margin-top:0">Title</label>
+        <input id="title" maxlength="120" required placeholder="Payments are failing at checkout">
         <label for="service">Affected service</label>
-        <select id="service" required>
-          <option value="Lurnix Academy">Lurnix Academy</option>
-          <option value="Lurnix Academy API">Lurnix Academy API</option>
-          <option value="Video Server">Video Server</option>
-          <option value="Payments & AI Assistant">Payments & AI Assistant</option>
-          <option value="Multiple services">Multiple services</option>
-        </select>
-
-        <label for="status">Status</label>
-        <select id="status">
-          <option value="investigating">Investigating</option>
-          <option value="identified">Identified</option>
-          <option value="monitoring">Monitoring</option>
-          <option value="resolved">Resolved</option>
-          <option value="maintenance">Maintenance</option>
-        </select>
-
-        <label for="message">Public message</label>
-        <textarea id="message" maxlength="2000" required
-          placeholder="Explain what is happening..."></textarea>
-
-        <label for="until">Maintenance end time (optional)</label>
-        <input id="until" type="datetime-local">
-
-        <button type="submit">Publish incident</button>
+        <select id="service" required></select>
+        <p class="hint">Matching a monitor’s name hides UptimeRobot’s automatic entry for the same outage.</p>
+        <label>Status</label>
+        <div class="chips" data-name="cStatus"></div>
+        <div class="until" data-until><label for="cUntil">Maintenance ends</label><input id="cUntil" type="datetime-local"></div>
+        <label for="cMsg">Message for visitors</label>
+        <textarea id="cMsg" maxlength="2000" required></textarea>
+        <div class="actions"><button class="btn">Publish incident</button></div>
       </form>
     </section>
 
-    <section class="panel">
-      <h2>Existing incidents</h2>
-      <div id="incidents" class="muted">Loading incidents…</div>
-    </section>
-
-    <section class="panel" id="updatePanel" hidden>
-      <h2 id="updateTitle">Post an update</h2>
-
-      <form id="updateForm">
-
-        <label for="updateStatus">New status</label>
-        <select id="updateStatus">
-          <option value="investigating">Investigating</option>
-          <option value="identified">Identified</option>
-          <option value="monitoring">Monitoring</option>
-          <option value="resolved">Resolved</option>
-          <option value="maintenance">Maintenance</option>
-        </select>
-
-        <label for="updateMessage">Update message</label>
-        <textarea id="updateMessage" maxlength="2000" required
-          placeholder="Write the latest update…"></textarea>
-
-        <label for="updateUntil">Maintenance end time (optional)</label>
-        <input id="updateUntil" type="datetime-local">
-
-        <button type="submit">Publish update</button>
-        <button type="button" class="secondary" id="cancelUpdate">
-          Cancel
-        </button>
+    <!-- selected incident -->
+    <section class="pane" id="detailPane" hidden>
+      <div class="pane-head">
+        <div><h2 id="dTitle"></h2><p class="muted" id="dSub" style="margin:4px 0 0"></p></div>
+        <button class="btn danger" id="delBtn" type="button">Delete</button>
+      </div>
+      <form class="card" id="updateForm">
+        <h3>Post an update</h3>
+        <label>Status</label>
+        <div class="chips" data-name="uStatus"></div>
+        <div class="until" data-until><label for="uUntil">Maintenance ends</label><input id="uUntil" type="datetime-local"></div>
+        <label for="uMsg">Message for visitors</label>
+        <textarea id="uMsg" maxlength="2000" required></textarea>
+        <div class="actions"><button class="btn">Publish update</button></div>
       </form>
+      <div class="card"><h3>Timeline</h3><ol class="tl" id="tl"></ol></div>
     </section>
-
-    <p id="result" role="status" aria-live="polite"></p>
-
   </div>
-</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
-  const $ = (id) => document.getElementById(id);
+const $ = (id) => document.getElementById(id);
+const STATUSES = {
+  investigating: { name: "Investigating", c: "var(--down)", text: "We’re looking into reports that SERVICE isn’t working." },
+  identified: { name: "Identified", c: "var(--down)", text: "We’ve found the cause and are working on a fix." },
+  monitoring: { name: "Monitoring", c: "var(--warn)", text: "A fix is in place. We’re watching to make sure it holds." },
+  resolved: { name: "Resolved", c: "var(--up)", text: "SERVICE is working normally again." },
+  maintenance: { name: "Maintenance", c: "var(--accent)", text: "Planned maintenance. SERVICE may be unavailable for a short time." },
+};
+const KEY = "lurnix-status-admin";
+let pw = null, incidents = [], selected = null, filter = "open";
 
-  let adminPassword = null;
-  let selectedIncident = null;
+const fmt = (s) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" }).format(new Date(s * 1000));
+const iso = (v) => (v ? new Date(v).toISOString() : null);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const latest = (inc) => inc.updates[inc.updates.length - 1];
+const isOpen = (inc) => latest(inc) && latest(inc).status !== "resolved";
 
-  const statuses = {
-    investigating: "Investigating",
-    identified: "Identified",
-    monitoring: "Monitoring",
-    resolved: "Resolved",
-    maintenance: "Maintenance"
-  };
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = ""), 2600);
+}
 
-  const dhakaTime = (seconds) =>
-    new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Dhaka",
-      dateStyle: "medium",
-      timeStyle: "short",
-      hourCycle: "h12"
-    }).format(new Date(seconds * 1000));
+async function api(body) {
+  const r = await fetch("/api/admin/incidents", {
+    method: body ? "POST" : "GET",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${pw}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { signOut("Wrong password, or your session ended."); throw new Error("Unauthorized"); }
+  if (!r.ok) throw new Error(d.error || "Request failed.");
+  return d;
+}
 
-  const toIso = (value) =>
-    value ? new Date(value).toISOString() : null;
-
-  async function api(url, options = {}) {
-    const headers = {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
+// status chips, with a starter message the first time a status is picked
+function chips(box, form) {
+  const name = box.dataset.name;
+  for (const [k, s] of Object.entries(STATUSES)) {
+    const id = `${name}-${k}`;
+    const i = el("input"); i.type = "radio"; i.name = name; i.value = k; i.id = id;
+    const l = el("label", null, s.name); l.htmlFor = id; l.style.setProperty("--c", s.c);
+    i.onchange = () => {
+      form.querySelector("[data-until]").hidden = k !== "maintenance";
+      const ta = form.querySelector("textarea");
+      if (!ta.value.trim() || ta.dataset.auto === "1") {
+        const svc = form === $("createForm") ? $("service").value : selected?.service;
+        ta.value = s.text.replace("SERVICE", svc && svc !== "Multiple services" ? svc : "the site");
+        ta.dataset.auto = "1";
+      }
     };
-
-    if (adminPassword) {
-      headers.Authorization = `Bearer ${adminPassword}`;
-    }
-
-    const response = await fetch(url, {
-      ...options,
-      headers
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (response.status === 401) {
-      logout();
-      throw new Error("Authentication failed. Please log in again.");
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || "Request failed.");
-    }
-
-    return data;
+    box.append(i, l);
   }
+  form.querySelector("textarea").addEventListener("input", (e) => (e.target.dataset.auto = "0"));
+}
+chips(document.querySelector('[data-name="cStatus"]'), $("createForm"));
+chips(document.querySelector('[data-name="uStatus"]'), $("updateForm"));
+const picked = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value;
+function resetForm(form, status) {
+  form.reset(); form.querySelector("textarea").dataset.auto = "0";
+  const r = form.querySelector(`input[value="${status}"]`); r.checked = true; r.onchange();
+}
 
-  function result(message, error = false) {
-    $("result").textContent = message;
-    $("result").classList.toggle("error", error);
+// services come from the live monitor list, so names always match
+async function loadServices() {
+  let names = ["Lurnix Academy", "Lurnix Academy API", "Video Server", "Payment Gateway (SSLCommerz)", "AI Assistant"];
+  try { const d = await (await fetch("/api/status")).json(); if (d.monitors?.length) names = d.monitors.map((m) => m.name); } catch {}
+  $("service").replaceChildren(...[...names, "Multiple services"].map((n) => el("option", null, n)));
+}
+
+function renderList() {
+  const list = $("list"); list.replaceChildren();
+  const shown = incidents.filter((i) => filter === "all" || isOpen(i));
+  if (!shown.length) list.append(el("div", "empty", filter === "open" ? "Nothing open. All clear." : "No incidents yet."));
+  for (const inc of shown) {
+    const last = latest(inc); const s = STATUSES[last?.status] || STATUSES.investigating;
+    const b = el("button", "item"); b.type = "button";
+    b.setAttribute("aria-current", String(selected?.id === inc.id));
+    const small = el("small"); const dot = el("i", "dot"); dot.style.setProperty("--c", s.c);
+    small.append(dot, `${s.name}, ${last ? fmt(last.at) : ""}`);
+    b.append(el("strong", null, inc.title), small);
+    b.onclick = () => select(inc.id);
+    list.append(b);
   }
+}
 
-  function element(tag, text) {
-    const node = document.createElement(tag);
-    if (text !== undefined) node.textContent = text;
-    return node;
+function select(id) {
+  selected = incidents.find((i) => i.id === id) || null;
+  $("createPane").hidden = !!selected; $("detailPane").hidden = !selected;
+  renderList();
+  if (!selected) return;
+  $("dTitle").textContent = selected.title;
+  $("dSub").textContent = `${selected.service}, opened ${fmt(selected.updates[0].at)}`;
+  const tl = $("tl"); tl.replaceChildren();
+  for (const u of [...selected.updates].reverse()) {
+    const s = STATUSES[u.status] || STATUSES.investigating;
+    const li = el("li"); li.style.setProperty("--c", s.c);
+    li.append(el("b", null, s.name), el("p", null, u.message), el("time", null, fmt(u.at) + (u.until ? `, until ${fmt(u.until)}` : "")));
+    tl.append(li);
   }
+  const next = { investigating: "identified", identified: "monitoring", monitoring: "resolved" }[latest(selected).status] || latest(selected).status;
+  resetForm($("updateForm"), next === "maintenance" ? "resolved" : next);
+}
 
-  function logout() {
-    adminPassword = null;
-    selectedIncident = null;
+async function refresh(keep) {
+  incidents = await api();
+  if (keep) select(keep); else renderList();
+}
 
-    $("dashboard").hidden = true;
-    $("loginPanel").hidden = false;
-    $("password").value = "";
-    $("loginResult").textContent = "You have been logged out.";
-    $("loginResult").className = "";
-    $("incidents").textContent = "";
-    $("updatePanel").hidden = true;
+function signOut(msg) {
+  pw = null; sessionStorage.removeItem(KEY);
+  $("app").hidden = true; $("login").hidden = false; $("loginMsg").textContent = msg || "";
+}
+
+async function signIn(p) {
+  pw = p;
+  await refresh();
+  sessionStorage.setItem(KEY, p);
+  $("login").hidden = true; $("app").hidden = false;
+  loadServices(); resetForm($("createForm"), "investigating");
+}
+
+$("loginForm").onsubmit = async (e) => {
+  e.preventDefault(); $("loginBtn").disabled = true; $("loginMsg").textContent = "";
+  try { await signIn($("password").value); $("password").value = ""; }
+  catch (err) { if (err.message !== "Unauthorized") $("loginMsg").textContent = err.message; }
+  finally { $("loginBtn").disabled = false; }
+};
+$("logout").onclick = () => signOut();
+$("newBtn").onclick = () => { select(null); resetForm($("createForm"), "investigating"); $("title").focus(); };
+document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => {
+  filter = b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderList();
+}));
+
+async function submit(e, body, done) {
+  e.preventDefault(); const btn = e.submitter; btn.disabled = true;
+  try { const r = await api(body); toast(done); return r; }
+  catch (err) { if (err.message !== "Unauthorized") toast(err.message, true); }
+  finally { btn.disabled = false; }
+}
+
+$("createForm").onsubmit = async (e) => {
+  const r = await submit(e, { action: "create", title: $("title").value, service: $("service").value, status: picked("cStatus"), message: $("cMsg").value, until: iso($("cUntil").value) }, "Incident published");
+  if (r?.id) { filter = "all"; document.querySelector('[data-f="all"]').click(); await refresh(r.id); }
+};
+$("updateForm").onsubmit = async (e) => {
+  const r = await submit(e, { action: "update", id: selected.id, status: picked("uStatus"), message: $("uMsg").value, until: iso($("uUntil").value) }, "Update published");
+  if (r) await refresh(selected.id);
+};
+$("delBtn").onclick = async () => {
+  if ($("delBtn").dataset.armed !== "1") {
+    $("delBtn").dataset.armed = "1"; $("delBtn").textContent = "Click again to delete";
+    setTimeout(() => { $("delBtn").dataset.armed = ""; $("delBtn").textContent = "Delete"; }, 3000);
+    return;
   }
+  try { await api({ action: "delete", id: selected.id }); toast("Incident deleted"); selected = null; await refresh(); select(null); }
+  catch (err) { if (err.message !== "Unauthorized") toast(err.message, true); }
+};
 
-  async function loadIncidents() {
-    const list = $("incidents");
-    list.textContent = "Loading incidents…";
-
-    try {
-      const incidents = await api("/api/admin/incidents");
-      list.replaceChildren();
-
-      if (!incidents.length) {
-        list.textContent = "No written incidents yet.";
-        return;
-      }
-
-      for (const incident of incidents) {
-        const card = element("div");
-        card.className = "incident";
-
-        card.append(
-          element("strong", incident.title),
-          element("small", `Affected service: ${incident.service}`)
-        );
-
-        const latest = incident.updates?.at(-1);
-
-        if (latest) {
-          card.append(
-            element(
-              "p",
-              `${statuses[latest.status] || latest.status}: ${latest.message}`
-            ),
-            element("small", `Last update: ${dhakaTime(latest.at)}`)
-          );
-        }
-
-        const button = element("button", "Post update");
-        button.type = "button";
-
-        button.addEventListener("click", () => {
-          selectedIncident = incident.id;
-          $("updateTitle").textContent = `Update: ${incident.title}`;
-          $("updatePanel").hidden = false;
-          $("updatePanel").scrollIntoView({ behavior: "smooth" });
-        });
-
-        card.append(button);
-        list.append(card);
-      }
-    } catch (error) {
-      list.textContent = error.message;
-    }
-  }
-
-  // LOGIN
-  $("loginForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const button = $("loginButton");
-    const enteredPassword = $("password").value;
-
-    button.disabled = true;
-    $("loginResult").textContent = "Checking password…";
-
-    adminPassword = enteredPassword;
-
-    try {
-      // Verify credentials by requesting the protected admin API.
-      await api("/api/admin/incidents");
-
-      $("loginPanel").hidden = true;
-      $("dashboard").hidden = false;
-      $("loginResult").textContent = "";
-      $("password").value = "";
-
-      result("Successfully logged in.");
-      await loadIncidents();
-
-    } catch (error) {
-      adminPassword = null;
-      $("loginResult").textContent = error.message;
-      $("loginResult").className = "error";
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  $("logoutButton").addEventListener("click", logout);
-
-  // CREATE INCIDENT
-  $("createForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    const button = event.submitter;
-    button.disabled = true;
-
-    try {
-      await api("/api/admin/incidents", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "create",
-          title: $("title").value,
-          service: $("service").value,
-          status: $("status").value,
-          message: $("message").value,
-          until: toIso($("until").value)
-        })
-      });
-
-      $("createForm").reset();
-      result("Incident published.");
-      await loadIncidents();
-
-    } catch (error) {
-      result(error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  // POST INCIDENT UPDATE
-  $("updateForm").addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!selectedIncident) return;
-
-    const button = event.submitter;
-    button.disabled = true;
-
-    try {
-      await api("/api/admin/incidents", {
-        method: "POST",
-        body: JSON.stringify({
-          action: "update",
-          id: selectedIncident,
-          status: $("updateStatus").value,
-          message: $("updateMessage").value,
-          until: toIso($("updateUntil").value)
-        })
-      });
-
-      $("updateForm").reset();
-      $("updatePanel").hidden = true;
-      selectedIncident = null;
-
-      result("Incident update published.");
-      await loadIncidents();
-
-    } catch (error) {
-      result(error.message, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
-
-  $("cancelUpdate").addEventListener("click", () => {
-    selectedIncident = null;
-    $("updatePanel").hidden = true;
-    $("updateForm").reset();
-  });
+const saved = sessionStorage.getItem(KEY);
+if (saved) signIn(saved).catch(() => signOut());
 </script>
-
 </body>
 </html>
