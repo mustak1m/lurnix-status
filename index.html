@@ -396,8 +396,8 @@
         </div>
       </section>
 
-      <footer id="footer">
-        Every service is checked every 5 minutes from outside our network.
+      <footer>
+        <span id="next-check-timer">05:00</span>
       </footer>
     </main>
 
@@ -497,6 +497,31 @@
 
       let status = null,
         incidents = [];
+      // ---- next check countdown ----
+      const CHECK_INTERVAL = 300;
+      let timerInterval;
+
+      function updateNextCheckTimer() {
+        const el = $("next-check-timer");
+        if (!el || !status?.checkedAt) return;
+
+        const nextCheck = status.checkedAt + CHECK_INTERVAL;
+        const remaining = Math.max(
+          0,
+          nextCheck - Math.floor(Date.now() / 1000),
+        );
+
+        const minutes = Math.floor(remaining / 60);
+        const seconds = remaining % 60;
+
+        el.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function startNextCheckTimer() {
+        updateNextCheckTimer();
+        clearInterval(timerInterval);
+        timerInterval = setInterval(updateNextCheckTimer, 1000);
+      }
       let currentWindow = WINDOW_TEXT[location.hash.slice(1)]
         ? location.hash.slice(1)
         : DEFAULT_WINDOW;
@@ -638,8 +663,11 @@
           for (const o of status.outages || []) {
             const covered = incidents.some(
               (inc) =>
-                (inc.service === o.name || inc.service === "Multiple services") &&
-                (inc.updates || []).some((u) => Math.abs(toSec(u.at) - o.start) < 3600),
+                (inc.service === o.name ||
+                  inc.service === "Multiple services") &&
+                (inc.updates || []).some(
+                  (u) => Math.abs(toSec(u.at) - o.start) < 3600,
+                ),
             );
             if (!covered) items.push({ kind: "auto", o, at: o.start });
           }
@@ -649,7 +677,8 @@
 
       function writtenCard({ inc, ups }) {
         const latest = ups[0];
-        const style = INCIDENT_STYLE[latest.status] || INCIDENT_STYLE.investigating;
+        const style =
+          INCIDENT_STYLE[latest.status] || INCIDENT_STYLE.investigating;
         const el = h("article", "inc");
         const head = h("div", "inc-head");
         const titles = h("div");
@@ -659,7 +688,11 @@
         if (latest.status === "resolved" && ups.length > 1)
           sub.push(`lasted ${fmtDur(latest.at - first)}`);
         titles.append(h("div", "inc-sub", sub.filter(Boolean).join(", ")));
-        const pill = h("span", "pill", STATUS_NAME[latest.status] || latest.status);
+        const pill = h(
+          "span",
+          "pill",
+          STATUS_NAME[latest.status] || latest.status,
+        );
         pill.style.setProperty("--c", style.color);
         head.append(titles, pill);
 
@@ -716,7 +749,11 @@
           list.append(it.kind === "written" ? writtenCard(it) : autoLine(it));
         box.append(list);
         if (items.length > shown) {
-          const btn = h("button", "more", `Show ${Math.min(PAGE, items.length - shown)} older`);
+          const btn = h(
+            "button",
+            "more",
+            `Show ${Math.min(PAGE, items.length - shown)} older`,
+          );
           btn.type = "button";
           btn.onclick = () => {
             shown += PAGE;
@@ -739,7 +776,8 @@
               (last.until ? toSec(last.until) : toSec(last.at) + 86400)
           )
             continue;
-          const style = INCIDENT_STYLE[last.status] || INCIDENT_STYLE.investigating;
+          const style =
+            INCIDENT_STYLE[last.status] || INCIDENT_STYLE.investigating;
           const n = h("div", "notice");
           n.style.setProperty("--c", style.color);
           n.append(h("b", null, inc.title + style.suffix), last.message || "");
@@ -765,6 +803,7 @@
         if (s.status === "fulfilled") {
           status = s.value;
           renderServices();
+          startNextCheckTimer();
         } else if (!status) {
           $("hero").style.setProperty("--state", "var(--muted)");
           $("headline").textContent = "Status is unavailable";
