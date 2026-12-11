@@ -1,0 +1,8 @@
+name = "lurnix-status"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-11"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lurnix-status-incidents"
+database_id = "414e3a62-ffa4-4932-ad0e-a42c3af79b9b"

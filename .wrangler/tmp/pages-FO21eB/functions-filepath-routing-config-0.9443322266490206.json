@@ -1,0 +1,45 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/admin/incidents",
+      "mountPath": "/api/admin",
+      "method": "GET",
+      "module": [
+        "api/admin/incidents.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/admin/incidents",
+      "mountPath": "/api/admin",
+      "method": "POST",
+      "module": [
+        "api/admin/incidents.js:onRequestPost"
+      ]
+    },
+    {
+      "routePath": "/api/incidents",
+      "mountPath": "/api",
+      "method": "GET",
+      "module": [
+        "api/incidents.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/status",
+      "mountPath": "/api",
+      "method": "GET",
+      "module": [
+        "api/status.js:onRequestGet"
+      ]
+    },
+    {
+      "routePath": "/api/admin",
+      "mountPath": "/api/admin",
+      "method": "",
+      "middleware": [
+        "api/admin/_middleware.js:onRequest"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}

@@ -58,7 +58,7 @@ function shape(monitors, offsetSec = 0) {
       .filter((l) => l.type === 1)
       .map((l) => {
         const start = Number(l.datetime);
-        const ongoing = !l.duration && STATE[m.status] === "down";
+        const ongoing = Number(l.duration) <= 0 && STATE[m.status] === "down";
         const end = start + (Number(l.duration) || (ongoing ? now - start : 0));
         outages.push({ name: m.friendly_name, start, end, ongoing });
         return [start, end];

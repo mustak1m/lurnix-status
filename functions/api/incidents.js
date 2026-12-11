@@ -1,0 +1,44 @@
+// Public, read-only incident feed for the status page.
+// Writes are deliberately handled only by /api/admin/incidents, protected by Cloudflare Access.
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  },
+});
+
+export async function onRequestGet({ env }) {
+  try {
+    const { results: incidentRows } = await env.DB.prepare(
+      "SELECT id, title, service FROM incidents ORDER BY created_at DESC"
+    ).all();
+
+    const { results: updateRows } = await env.DB.prepare(
+      `SELECT incident_id, status, message, created_at, until_at
+       FROM incident_updates ORDER BY created_at ASC`
+    ).all();
+
+    const updatesByIncident = new Map();
+    for (const row of updateRows) {
+      if (!updatesByIncident.has(row.incident_id)) {
+        updatesByIncident.set(row.incident_id, []);
+      }
+      updatesByIncident.get(row.incident_id).push({
+        status: row.status,
+        message: row.message,
+        at: row.created_at,
+        ...(row.until_at != null ? { until: row.until_at } : {}),
+      });
+    }
+
+    return json(incidentRows.map((row) => ({
+      title: row.title,
+      service: row.service,
+      updates: updatesByIncident.get(row.id) || [],
+    })));
+  } catch (error) {
+    console.error("Public incident feed failed:", String(error?.message || error));
+    return json({ error: "Incident history is temporarily unavailable." }, 500);
+  }
+}
