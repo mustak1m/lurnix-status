@@ -467,7 +467,7 @@
         pending: "Checking",
       };
       const $ = (id) => document.getElementById(id);
-      const tz = { timeZone: "Asia/Dhaka" };
+      const tz = {};
       const toSec = (v) =>
         typeof v === "number" ? v : Math.floor(new Date(v).getTime() / 1000);
       const stamp = (s) => {
