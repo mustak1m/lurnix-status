@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lurnix Status</title>
+    <meta
+      name="description"
+      content="Live status and 30-day uptime of Lurnix Academy: website, API and video server."
+    />
+    <link rel="icon" href="/assets/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #111318;
+        --panel: #181b21;
+        --line: #262a33;
+        --text: #e8eaf0;
+        --muted: #9aa0ad;
+        --accent: #8c9eff;
+        --action: #5269d9;
+        --up: #45c08a;
+        --warn: #e2b24f;
+        --down: #ec6767;
+        --empty: #262a33;
+        color-scheme: dark;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #f5f6f9;
+          --panel: #fff;
+          --line: #e3e6ec;
+          --text: #171a21;
+          --muted: #5d6472;
+          --accent: #5269d9;
+          --up: #1f9d63;
+          --warn: #b9831b;
+          --down: #d24545;
+          --empty: #e3e6ec;
+          color-scheme: light;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          15px/1.55 Geist,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+      .brand span {
+        color: var(--muted);
+        font-weight: 500;
+      }
+
+      .hero {
+        margin: 40px 0 34px;
+      }
+      .hero h1 {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 0;
+        font-size: clamp(26px, 5vw, 36px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        font-weight: 650;
+      }
+      .pulse {
+        flex: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--state, var(--muted));
+        box-shadow: 0 0 0 0
+          color-mix(in srgb, var(--state, var(--muted)) 55%, transparent);
+        animation: pulse 2.4s infinite;
+      }
+      @keyframes pulse {
+        70% {
+          box-shadow: 0 0 0 12px transparent;
+        }
+        100% {
+          box-shadow: 0 0 0 0 transparent;
+        }
+      }
+      .hero p {
+        margin: 10px 0 0 28px;
+        color: var(--muted);
+      }
+
+      section {
+        margin-top: 28px;
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .group {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+      }
+      .row {
+        padding: 16px 18px 18px;
+      }
+      .row + .row {
+        border-top: 1px solid var(--line);
+      }
+      .row-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .name {
+        font-weight: 600;
+      }
+      .state {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--c);
+      }
+      .bars {
+        display: grid;
+        grid-template-columns: repeat(30, 1fr);
+        gap: 3px;
+        height: 30px;
+      }
+      .bars i {
+        border-radius: 3px;
+        background: var(--c, var(--empty));
+      }
+      .bars i:hover {
+        filter: brightness(1.25);
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 7px;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .scale b {
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .meta {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .ms {
+        font-size: 13px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .toolbar span {
+        color: var(--muted);
+        font-size: 13.5px;
+      }
+      .tabs {
+        display: inline-flex;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--panel);
+      }
+      .tabs button {
+        border: 0;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .tabs button[aria-pressed="true"] {
+        background: var(--action);
+        color: #fff;
+      }
+      .tabs button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+
+      .notice {
+        margin: 18px 0 0 28px;
+        padding: 12px 14px;
+        border-left: 4px solid var(--c);
+        border-radius: 4px 10px 10px 4px;
+        background: color-mix(in srgb, var(--c) 10%, var(--panel));
+      }
+      .notice b {
+        display: block;
+      }
+
+      .day {
+        margin: 22px 0 8px;
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .entries {
+        padding: 6px 18px;
+      }
+      .entry {
+        position: relative;
+        padding: 12px 0 12px 18px;
+      }
+      .entry + .entry {
+        border-top: 1px solid var(--line);
+      }
+      .entry::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 14px;
+        bottom: 14px;
+        width: 4px;
+        border-radius: 4px;
+        background: var(--c);
+      }
+      .entry h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .entry p {
+        margin: 3px 0 8px;
+        color: var(--muted);
+      }
+      .entry small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .entry.auto h3 {
+        font-size: 15px;
+        font-weight: 500;
+      }
+      .empty {
+        padding: 16px 18px;
+        color: var(--muted);
+      }
+      footer {
+        margin-top: 36px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="https://lurnix-academy.pages.dev/"
+        ><img src="/assets/logo.png" alt="" /> Lurnix Academy
+        <span>Status</span></a
+      >
+
+      <div class="hero" id="hero">
+        <h1>
+          <i class="pulse"></i><span id="headline">Checking services…</span>
+        </h1>
+        <p id="subline">Loading the latest checks.</p>
+        <div id="notices"></div>
+      </div>
+
+      <div class="toolbar">
+        <span id="window-label">Uptime over the last 30 days</span>
+        <div class="tabs" role="group" aria-label="Time window">
+          <button type="button" data-window="24h">24 hours</button>
+          <button type="button" data-window="7d">7 days</button>
+          <button type="button" data-window="30d">30 days</button>
+        </div>
+      </div>
+
+      <div id="groups"></div>
+
+      <section>
+        <h2>Past incidents</h2>
+        <div id="incidents">
+          <div class="group"><div class="empty">Loading…</div></div>
+        </div>
+      </section>
+
+      <footer id="footer">
+        Every service is checked every 5 minutes from outside our network.
+      </footer>
+    </main>
+
+    <script>
+      // ---- settings ----
+      // Which monitors appear under which heading. Names must match the
+      // "friendly name" of each monitor in UptimeRobot.
+      const GROUPS = [
+        { title: "Website", names: ["Lurnix Academy"] },
+        {
+          title: "Services",
+          names: [
+            "Lurnix Academy API",
+            "Video Server",
+            "Payments & AI Assistant",
+          ],
+        },
+      ];
+      const DEFAULT_WINDOW = "24h"; // "24h", "7d" or "30d"
+      const SHOW_AUTO_OUTAGES = true; // list outages UptimeRobot detected but nobody wrote up
+
+      const WINDOW_TEXT = {
+        "24h": { label: "the last 24 hours", from: "24 hours ago" },
+        "7d": { label: "the last 7 days", from: "7 days ago" },
+        "30d": { label: "the last 30 days", from: "30 days ago" },
+      };
+      const INCIDENT_STYLE = {
+        investigating: { color: "var(--down)", suffix: "" },
+        identified: { color: "var(--down)", suffix: " (Identified)" },
+        monitoring: { color: "var(--warn)", suffix: " (Monitoring)" },
+        resolved: { color: "var(--up)", suffix: " (Resolved)" },
+        maintenance: { color: "var(--accent)", suffix: " (Maintenance)" },
+      };
+      const COLORS = {
+        up: "var(--up)",
+        down: "var(--down)",
+        paused: "var(--muted)",
+        pending: "var(--muted)",
+      };
+      const LABELS = {
+        up: "Operational",
+        down: "Outage",
+        paused: "Paused",
+        pending: "Checking",
+      };
+      const $ = (id) => document.getElementById(id);
+      const tz = { timeZone: "Asia/Dhaka" };
+      const toSec = (v) =>
+        typeof v === "number" ? v : Math.floor(new Date(v).getTime() / 1000);
+      const stamp = (s) => {
+        // 2026-11-06 12:49:05 in Bangladesh time
+        const p = Object.fromEntries(
+          new Intl.DateTimeFormat("en-CA", {
+            ...tz,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
+          })
+            .formatToParts(new Date(s * 1000))
+            .map((x) => [x.type, x.value]),
+        );
+        return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}:${p.second}`;
+      };
+      const dayTitle = (s) =>
+        new Date(s * 1000).toLocaleDateString("en-US", {
+          ...tz,
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      const barTime = (s, win) =>
+        new Date(s * 1000).toLocaleString("en-GB", {
+          ...tz,
+          day: "numeric",
+          month: "short",
+          ...(win === "30d" ? {} : { hour: "2-digit", minute: "2-digit" }),
+        });
+      const fmtDur = (sec) =>
+        sec < 60
+          ? "under a minute"
+          : sec < 3600
+            ? `${Math.round(sec / 60)} min`
+            : `${(sec / 3600).toFixed(1)} h`;
+      const pct = (n) =>
+        Number.isFinite(n) ? `${n >= 99.995 ? "100" : n.toFixed(2)}%` : "–";
+      const h = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      };
+
+      let status = null,
+        incidents = [];
+      let currentWindow = WINDOW_TEXT[location.hash.slice(1)]
+        ? location.hash.slice(1)
+        : DEFAULT_WINDOW;
+
+      // ---- services ----
+      function barColor(d) {
+        if (!d) return "";
+        if (!d.down) return "var(--up)";
+        return d.down / d.span < 0.02 ? "var(--warn)" : "var(--down)";
+      }
+
+      function row(m) {
+        const w = m.windows[currentWindow];
+        const el = h("div", "row");
+        const head = h("div", "row-head");
+        const meta = h("span", "meta");
+        if (m.latestMs) meta.append(h("span", "ms", `${m.latestMs} ms`));
+        const state = h("span", "state", LABELS[m.state]);
+        state.style.setProperty("--c", COLORS[m.state]);
+        meta.append(state);
+        head.append(h("span", "name", m.name), meta);
+
+        const bars = h("div", "bars");
+        bars.style.gridTemplateColumns = `repeat(${w.bars.length}, 1fr)`;
+        bars.setAttribute("role", "img");
+        bars.setAttribute(
+          "aria-label",
+          `${m.name}: ${pct(w.uptime)} uptime over ${WINDOW_TEXT[currentWindow].label}`,
+        );
+        for (const d of w.bars) {
+          const i = h("i");
+          const c = barColor(d);
+          if (c) i.style.setProperty("--c", c);
+          i.title = d
+            ? `${barTime(d.start, currentWindow)}: ${d.down ? `down ${fmtDur(d.down)}` : "no downtime"}`
+            : "No data";
+          bars.append(i);
+        }
+
+        const scale = h("div", "scale");
+        const mid = h("span");
+        mid.append(
+          h("b", null, pct(w.uptime)),
+          ` uptime${m.averageMs ? ` · ${m.averageMs} ms avg` : ""}`,
+        );
+        scale.append(
+          h("span", null, WINDOW_TEXT[currentWindow].from),
+          mid,
+          h("span", null, "Now"),
+        );
+        el.append(head, bars, scale);
+        return el;
+      }
+
+      function renderServices() {
+        if (!status) return;
+        const monitors = status.monitors || [];
+        const down = monitors.filter((m) => m.state === "down");
+        const hero = $("hero");
+        if (!monitors.length) {
+          hero.style.setProperty("--state", "var(--muted)");
+          $("headline").textContent = "No services to show yet";
+        } else if (down.length) {
+          hero.style.setProperty("--state", "var(--down)");
+          $("headline").textContent =
+            down.length === monitors.length
+              ? "Lurnix Academy is down"
+              : `${down.map((m) => m.name).join(" and ")} ${down.length > 1 ? "are" : "is"} having problems`;
+        } else {
+          hero.style.setProperty("--state", "var(--up)");
+          $("headline").textContent = "All systems operational";
+        }
+        $("subline").textContent =
+          `Last checked ${stamp(status.checkedAt)}${status.stale ? " (showing the last known status)" : ""}.`;
+        $("window-label").textContent =
+          `Uptime over ${WINDOW_TEXT[currentWindow].label}`;
+        document
+          .querySelectorAll("[data-window]")
+          .forEach((b) =>
+            b.setAttribute(
+              "aria-pressed",
+              String(b.dataset.window === currentWindow),
+            ),
+          );
+
+        const groups = $("groups");
+        groups.replaceChildren();
+        const used = new Set();
+        const sections = GROUPS.map((g) => ({
+          title: g.title,
+          items: g.names
+            .map((n) => monitors.find((m) => m.name === n))
+            .filter(Boolean),
+        }));
+        sections.forEach((sec) => sec.items.forEach((m) => used.add(m)));
+        const rest = monitors.filter((m) => !used.has(m));
+        if (rest.length) sections.push({ title: "Other", items: rest });
+        for (const sec of sections) {
+          if (!sec.items.length) continue;
+          const box = h("div", "group");
+          sec.items.forEach((m) => box.append(row(m)));
+          const wrap = h("section");
+          wrap.append(h("h2", null, sec.title), box);
+          groups.append(wrap);
+        }
+      }
+
+      // ---- incidents ----
+      // Written incidents come from incidents.json. Each update becomes one entry,
+      // like "HD-1 Outage" followed later by "HD-1 Outage (Resolved)".
+      function incidentEntries() {
+        const entries = [];
+        for (const inc of incidents) {
+          const updates = [...(inc.updates || [])].sort(
+            (a, b) => toSec(a.at) - toSec(b.at),
+          );
+          updates.forEach((u, i) => {
+            const next = updates[i + 1];
+            const style =
+              INCIDENT_STYLE[u.status] || INCIDENT_STYLE.investigating;
+            entries.push({
+              at: toSec(u.at),
+              title: inc.title + style.suffix,
+              message: u.message,
+              color: style.color,
+              created: toSec(u.at),
+              updated: next ? toSec(next.at) : null,
+              until: u.until ? toSec(u.until) : null,
+            });
+          });
+        }
+        if (SHOW_AUTO_OUTAGES && status) {
+          const written = incidents.flatMap((inc) =>
+            (inc.updates || []).map((u) => toSec(u.at)),
+          );
+          for (const o of status.outages || []) {
+            // Skip outages that already have a written incident within an hour of them.
+            if (written.some((t) => Math.abs(t - o.start) < 3600)) continue;
+            entries.push({
+              at: o.start,
+              auto: true,
+              color: o.ongoing ? "var(--down)" : "var(--muted)",
+              title: `${o.name} ${o.ongoing ? "is down" : "outage"}`,
+              message: o.ongoing
+                ? "Detected automatically. We’re looking into it."
+                : `Detected automatically. Lasted ${fmtDur(o.end - o.start)}.`,
+              created: o.start,
+            });
+          }
+        }
+        return entries.sort((a, b) => b.at - a.at);
+      }
+
+      function renderIncidents() {
+        const box = $("incidents");
+        box.replaceChildren();
+        const entries = incidentEntries();
+        if (!entries.length) {
+          const g = h("div", "group");
+          g.append(h("div", "empty", "No incidents reported."));
+          box.append(g);
+        }
+        let lastDay = "",
+          group = null;
+        for (const e of entries) {
+          const day = dayTitle(e.at);
+          if (day !== lastDay) {
+            box.append(h("div", "day", day));
+            group = h("div", "group entries");
+            box.append(group);
+            lastDay = day;
+          }
+          const item = h("div", `entry${e.auto ? " auto" : ""}`);
+          item.style.setProperty("--c", e.color);
+          item.append(h("h3", null, e.title));
+          if (e.message) item.append(h("p", null, e.message));
+          if (e.until)
+            item.append(h("small", null, `Until: ${stamp(e.until)}`));
+          item.append(h("small", null, `Created: ${stamp(e.created)}`));
+          if (e.updated)
+            item.append(h("small", null, `Last updated: ${stamp(e.updated)}`));
+          group.append(item);
+        }
+
+        // Open (not yet resolved) written incidents also show under the headline.
+        const notices = $("notices");
+        notices.replaceChildren();
+        for (const inc of incidents) {
+          const last = [...(inc.updates || [])].sort(
+            (a, b) => toSec(b.at) - toSec(a.at),
+          )[0];
+          if (!last || last.status === "resolved") continue;
+          // Maintenance is shown only until its "until" time (or for 24 hours if none is set).
+          if (
+            last.status === "maintenance" &&
+            Date.now() / 1000 >
+              (last.until ? toSec(last.until) : toSec(last.at) + 86400)
+          )
+            continue;
+          const style =
+            INCIDENT_STYLE[last.status] || INCIDENT_STYLE.investigating;
+          const n = h("div", "notice");
+          n.style.setProperty("--c", style.color);
+          n.append(h("b", null, inc.title + style.suffix), last.message || "");
+          notices.append(n);
+        }
+      }
+
+      // ---- loading ----
+      async function load() {
+        const [s, i] = await Promise.allSettled([
+          fetch("/api/status", { cache: "no-store" }).then(async (r) => {
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error);
+            return d;
+          }),
+          fetch("/incidents.json", { cache: "no-store" }).then((r) =>
+            r.ok ? r.json() : [],
+          ),
+        ]);
+        if (i.status === "fulfilled" && Array.isArray(i.value))
+          incidents = i.value;
+        if (s.status === "fulfilled") {
+          status = s.value;
+          renderServices();
+        } else if (!status) {
+          $("hero").style.setProperty("--state", "var(--muted)");
+          $("headline").textContent = "Status is unavailable";
+          $("subline").textContent =
+            "The latest checks couldn’t be loaded. This page retries every minute.";
+        }
+        renderIncidents();
+      }
+
+      document.querySelectorAll("[data-window]").forEach((b) =>
+        b.addEventListener("click", () => {
+          currentWindow = b.dataset.window;
+          history.replaceState(
+            null,
+            "",
+            currentWindow === DEFAULT_WINDOW
+              ? location.pathname
+              : `#${currentWindow}`,
+          );
+          renderServices();
+        }),
+      );
+
+      load();
+      setInterval(load, 60_000);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+[
+  {
+    "title": "Video Server outage",
+    "updates": [
+      {
+        "status": "investigating",
+        "at": "2026-12-11T15:22:00+06:00",
+        "message": "Videos are not loading. We are looking into it."
+      },
+      {
+        "status": "resolved",
+        "at": "2026-12-11T16:05:00+06:00",
+        "message": "A missing setting on the video server was restored. Videos play normally again."
+      }
+    ]
+  },
+  {
+    "title": "Scheduled maintenance",
+    "updates": [
+      {
+        "status": "maintenance",
+        "at": "2026-11-28T23:00:00+06:00",
+        "message": "Database upgrade. Sign-in may be unavailable for up to 15 minutes.",
+        "until": "2026-11-28T23:15:00+06:00"
+      }
+    ]
+  }
+]

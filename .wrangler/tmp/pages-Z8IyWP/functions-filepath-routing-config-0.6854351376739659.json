@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "routePath": "/api/status",
+      "mountPath": "/api",
+      "method": "GET",
+      "module": [
+        "api/status.js:onRequestGet"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}
