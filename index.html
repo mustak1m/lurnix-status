@@ -622,7 +622,7 @@
           $("headline").textContent = "All systems operational";
         }
         $("subline").textContent =
-          `Last checked ${stamp(status.checkedAt)}${status.stale ? " (showing the last known status)" : ""}.`;
+          `${stamp(status.checkedAt)}${status.stale ? " (showing the last known status)" : ""}.`;
         $("window-label").textContent =
           `Uptime over ${WINDOW_TEXT[currentWindow].label}`;
         document
