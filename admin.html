@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Incidents · Lurnix Status admin</title>
-<link rel="icon" href="/assets/logo.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#111318;--panel:#181b21;--raise:#1e222a;--line:#262a33;--text:#e8eaf0;--muted:#9aa0ad;--accent:#8c9eff;--action:#5269d9;--action-h:#4358c7;--up:#45c08a;--warn:#e2b24f;--down:#ec6767;color-scheme:dark}
@@ -35,7 +37,7 @@ label{display:block;margin:16px 0 6px;font-size:13px;color:var(--muted);font-wei
 /* app */
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600}
-.brand img{width:28px;height:28px;border-radius:8px}
+.brand img{display:block;height:24px;width:auto}
 .brand span{color:var(--muted);font-weight:500}
 header nav{display:flex;gap:8px;align-items:center}
 header a{color:var(--muted);text-decoration:none;font-size:13.5px;padding:8px 10px}
@@ -104,7 +106,7 @@ section.pane{padding:26px 32px 48px;max-width:760px;width:100%}
 
 <div id="app" hidden>
   <header>
-    <div class="brand"><img src="/assets/logo.png" alt=""> Lurnix Academy <span>Status admin</span></div>
+    <div class="brand"><img src="/assets/logo-wordmark.png" alt="Lurnix"><span>Status admin</span></div>
     <nav><a href="/" target="_blank" rel="noopener">View status page</a><button class="btn ghost" id="logout" type="button">Sign out</button></nav>
   </header>
   <div class="layout">

@@ -8,7 +8,9 @@
       name="description"
       content="Live status and 30-day uptime of Lurnix Academy: website, API and video server."
     />
-    <link rel="icon" href="/assets/logo.png" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -74,11 +76,14 @@
         font-weight: 600;
       }
       .brand img {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
+        display: block;
+        height: 30px;
+        width: auto;
       }
       .brand span {
+        padding-left: 14px;
+        border-left: 1px solid var(--line);
+        line-height: 24px;
         color: var(--muted);
         font-weight: 500;
       }
@@ -580,8 +585,12 @@
   <body>
     <main>
       <a class="brand" href="https://lurnix-academy.pages.dev/"
-        ><img src="/assets/logo.png" alt="" /> Lurnix Academy
-        <span>Status</span></a
+        ><picture
+          ><source
+            srcset="/assets/logo-wordmark-dark.png"
+            media="(prefers-color-scheme: light)" />
+          <img src="/assets/logo-wordmark.png" alt="Lurnix" /></picture
+        ><span>Status</span></a
       >
 
       <div class="hero" id="hero">
