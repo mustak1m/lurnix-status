@@ -179,6 +179,262 @@
         color: var(--text);
       }
 
+      /* ---- collapsible groups, expandable monitors, tooltip, detail panel ---- */
+      .group > .ghead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        padding: 14px 18px;
+        border: 0;
+        border-radius: 16px;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+      .ghead .gtitle {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--muted);
+        transition: color 0.2s;
+      }
+      .ghead:hover .gtitle {
+        color: var(--text);
+      }
+      .gbody {
+        border-top: 1px solid var(--line);
+      }
+      .ghead:focus-visible,
+      button.row-head:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button.row-head {
+        width: 100%;
+        margin: 0 0 12px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        align-items: center;
+      }
+      button.row-head .name {
+        transition: color 0.2s;
+      }
+      button.row-head:hover .name {
+        color: var(--accent);
+      }
+      .chev {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        color: var(--muted);
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .ghead[aria-expanded="false"] .chev {
+        transform: rotate(-90deg);
+      }
+      .row-head[aria-expanded="true"] .chev {
+        transform: rotate(180deg);
+      }
+      .collapse {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .collapse.closed {
+        grid-template-rows: 0fr;
+      }
+      .collapse-inner {
+        min-height: 0;
+        overflow: hidden;
+        transition:
+          opacity 0.25s ease,
+          visibility 0s;
+      }
+      .collapse.closed .collapse-inner {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.2s ease,
+          visibility 0s 0.32s;
+      }
+
+      .detail {
+        padding: 2px 0 6px;
+      }
+      .stats {
+        display: flex;
+        align-items: flex-end;
+        gap: 22px;
+        flex-wrap: wrap;
+        margin: 4px 0 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .stat small {
+        display: block;
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .stat b {
+        font-size: 22px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat + .stat {
+        padding-left: 22px;
+        border-left: 1px solid var(--line);
+      }
+      .stats .tabs {
+        margin-left: auto;
+      }
+      .tabs.mini button {
+        padding: 4px 11px;
+        font-size: 13px;
+      }
+      .chart {
+        position: relative;
+        min-height: 200px;
+      }
+      .chart svg {
+        display: block;
+        width: 100%;
+        height: 200px;
+        overflow: visible;
+        animation: fade-in 0.35s ease;
+      }
+      .chart .grid {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .chart .axis {
+        fill: var(--muted);
+        font-size: 11.5px;
+      }
+      .chart .line {
+        fill: none;
+        stroke: var(--up);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .chart .area {
+        fill: color-mix(in srgb, var(--up) 13%, transparent);
+      }
+      .chart .guide {
+        stroke: var(--muted);
+        stroke-dasharray: 3 3;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .chart .dot {
+        fill: var(--up);
+        stroke: var(--panel);
+        stroke-width: 2;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .chart.hot .guide,
+      .chart.hot .dot {
+        opacity: 1;
+      }
+      .note {
+        padding: 70px 0;
+        text-align: center;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+      .detail-title {
+        margin: 16px 0 8px;
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .bars.daily {
+        gap: 2px;
+        height: 34px;
+      }
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .tip {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 50;
+        min-width: 200px;
+        max-width: 290px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        font-size: 13px;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(4px) scale(0.98);
+        transition:
+          opacity 0.14s ease,
+          transform 0.14s ease;
+      }
+      .tip.on {
+        opacity: 1;
+        transform: none;
+      }
+      .tip-h {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .tip-h b {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .tip-l {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .tip-l + .tip-l {
+        margin-top: 2px;
+      }
+      .tip-f {
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px solid var(--line);
+        text-align: center;
+        color: var(--muted);
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .tipped {
+        cursor: default;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .collapse,
+        .collapse-inner,
+        .chev,
+        .tip,
+        .chart svg {
+          transition: none;
+          animation: none;
+        }
+      }
+
       .meta {
         display: flex;
         align-items: baseline;
@@ -484,21 +740,369 @@
         : DEFAULT_WINDOW;
 
       // ---- services ----
+      const collapsedGroups = new Set(); // group titles the visitor collapsed
+      const openMonitors = new Set(); // monitor names the visitor expanded
+      const rangeOf = new Map(); // monitor name -> "24h" | "7d" (latency chart range)
+      const UNIT = { "24h": 3600, "7d": 21600, "30d": 86400 };
+      let hist = null,
+        historyAt = 0,
+        historyBusy = false,
+        historyFailed = false;
+
       function barColor(d) {
         if (!d) return "";
         if (!d.down) return "var(--up)";
         return d.down / d.span < 0.02 ? "var(--warn)" : "var(--down)";
       }
+      const toneOf = (frac) => (!frac ? "up" : frac < 0.02 ? "warn" : "down");
+      const TONE_COLOR = {
+        up: "var(--up)",
+        warn: "var(--warn)",
+        down: "var(--down)",
+        muted: "var(--muted)",
+      };
+      const TONE_TITLE = { up: "Operational", warn: "Partial outage", down: "Outage" };
 
+      // ---- small SVG helpers ----
+      const SVGNS = "http://www.w3.org/2000/svg";
+      const svg = (tag, attrs = {}) => {
+        const e = document.createElementNS(SVGNS, tag);
+        for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+        return e;
+      };
+      function chevron() {
+        const s = svg("svg", { viewBox: "0 0 16 16", class: "chev", "aria-hidden": "true" });
+        s.append(
+          svg("path", {
+            d: "M4 6l4 4 4-4",
+            fill: "none",
+            stroke: "currentColor",
+            "stroke-width": 1.8,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          }),
+        );
+        return s;
+      }
+      function statusIcon(tone) {
+        const s = svg("svg", { viewBox: "0 0 20 20", width: 18, height: 18, "aria-hidden": "true" });
+        const c = svg("circle", { cx: 10, cy: 10, r: 10 });
+        c.style.fill = TONE_COLOR[tone] || TONE_COLOR.muted;
+        s.append(
+          c,
+          svg("path", {
+            d:
+              tone === "up"
+                ? "M5.8 10.4l2.6 2.6 5.4-5.6"
+                : tone === "muted"
+                  ? "M6 10h8"
+                  : "M10 5.5v5.2M10 13.6v.2",
+            fill: "none",
+            stroke: "#fff",
+            "stroke-width": 2,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          }),
+        );
+        return s;
+      }
+
+      // ---- tooltip (one shared card) ----
+      const tip = h("div", "tip");
+      tip.setAttribute("role", "tooltip");
+      document.body.append(tip);
+      let tipTimer;
+      function showTip(anchor, c) {
+        clearTimeout(tipTimer);
+        tip.replaceChildren();
+        const head = h("div", "tip-h");
+        if (c.tone) head.append(statusIcon(c.tone));
+        head.append(h("b", null, c.title));
+        tip.append(head);
+        for (const line of c.lines || []) tip.append(h("div", "tip-l", line));
+        if (c.foot) tip.append(h("div", "tip-f", c.foot));
+        tip.classList.add("on");
+        const vw = document.documentElement.clientWidth;
+        const w = tip.offsetWidth;
+        const hh = tip.offsetHeight;
+        let x = (anchor.left + anchor.right) / 2 - w / 2;
+        x = Math.max(8, Math.min(x, vw - w - 8));
+        let y = anchor.top - hh - 10;
+        if (y < 8) y = anchor.bottom + 10;
+        tip.style.left = `${Math.round(x)}px`;
+        tip.style.top = `${Math.round(y)}px`;
+      }
+      function hideTip() {
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => tip.classList.remove("on"), 60);
+      }
+      window.addEventListener("scroll", () => tip.classList.remove("on"), { passive: true });
+
+      const dateShort = (s) =>
+        new Date(s * 1000).toLocaleDateString("en-US", { ...tz, month: "short", day: "numeric" });
+      const timeShort = (s) =>
+        new Date(s * 1000).toLocaleTimeString("en-GB", { ...tz, hour: "2-digit", minute: "2-digit" });
+      function rangeText(start, stop, win) {
+        if (win === "30d") return dateShort(start);
+        return dateShort(start) === dateShort(stop - 1)
+          ? `${dateShort(start)}, ${timeShort(start)} – ${timeShort(stop)}`
+          : `${dateShort(start)}, ${timeShort(start)} – ${dateShort(stop)}, ${timeShort(stop)}`;
+      }
+      function avgFor(name, win, start) {
+        const bars = hist?.monitors?.[name]?.[win]?.bars;
+        return bars?.find((b) => b.start === start)?.ms || null;
+      }
+      function barTip(m, d, win) {
+        if (!d)
+          return { tone: "muted", title: "No data", lines: ["Monitoring hadn’t started yet."] };
+        const frac = d.down / d.span;
+        const tone = toneOf(frac);
+        const stop = Math.min(d.start + UNIT[win], Math.floor(Date.now() / 1000));
+        const avg = avgFor(m.name, win, d.start);
+        return {
+          tone,
+          title: TONE_TITLE[tone],
+          lines: [
+            d.down ? `Down for ${fmtSpan(d.down)}` : "No downtime recorded",
+            `${pct((1 - frac) * 100)} uptime${avg ? ` · Avg ${avg} ms` : ""}`,
+          ],
+          foot: rangeText(d.start, stop, win),
+        };
+      }
+
+      // one listener for every bar on the page
+      const groupsEl = $("groups");
+      groupsEl.addEventListener("pointerover", (e) => {
+        if (e.pointerType === "touch") return;
+        const el = e.target.closest?.(".tipped");
+        if (el?._tip) showTip(el.getBoundingClientRect(), el._tip());
+      });
+      groupsEl.addEventListener("pointerout", (e) => {
+        if (e.target.closest?.(".tipped")) hideTip();
+      });
+      groupsEl.addEventListener("pointerup", (e) => {
+        if (e.pointerType !== "touch") return;
+        const el = e.target.closest?.(".tipped");
+        if (!el?._tip) return;
+        showTip(el.getBoundingClientRect(), el._tip());
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => tip.classList.remove("on"), 2500);
+      });
+
+      // ---- collapsing ----
+      function collapsible(open, content) {
+        const wrap = h("div", open ? "collapse" : "collapse closed");
+        const inner = h("div", "collapse-inner");
+        inner.append(content);
+        wrap.append(inner);
+        return wrap;
+      }
+
+      // ---- detail panel (stats, latency chart, daily history) ----
+      function drawChart(el, data, range) {
+        el.replaceChildren();
+        el.classList.remove("hot");
+        const pts = data?.points || [];
+        if (!pts.length) {
+          el.append(
+            h(
+              "div",
+              "note",
+              hist
+                ? "No latency data for this period yet."
+                : historyFailed
+                  ? "Detailed history isn’t available right now."
+                  : "Loading…",
+            ),
+          );
+          return;
+        }
+        const W = Math.max(280, el.clientWidth || 640);
+        const H = 200;
+        const L = 56, R = 8, T = 8, B = 24;
+        const maxV = Math.max(...pts.map((p) => p[1]));
+        const step =
+          [25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find(
+            (v) => v * 4 >= maxV,
+          ) || Math.ceil(maxV / 4);
+        const yMax = step * 4;
+        const t0 = pts[0][0];
+        const t1 = Math.max(pts[pts.length - 1][0], t0 + 1);
+        const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R);
+        const Y = (v) => T + (1 - v / yMax) * (H - T - B);
+        const s = svg("svg", {
+          viewBox: `0 0 ${W} ${H}`,
+          role: "img",
+          "aria-label": `Response time over ${WINDOW_TEXT[range].label}`,
+        });
+        for (let i = 0; i <= 4; i += 1) {
+          const y = Y(step * i);
+          s.append(svg("line", { class: "grid", x1: L, x2: W - R, y1: y, y2: y }));
+          const t = svg("text", { class: "axis", x: L - 8, y: y + 4, "text-anchor": "end" });
+          t.textContent = `${step * i} ms`;
+          s.append(t);
+        }
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i += 1) {
+          const t = t0 + ((t1 - t0) * i) / ticks;
+          const lab = svg("text", {
+            class: "axis",
+            x: X(t),
+            y: H - 6,
+            "text-anchor": i === 0 ? "start" : i === ticks ? "end" : "middle",
+          });
+          lab.textContent = range === "24h" ? timeShort(t) : dateShort(t);
+          s.append(lab);
+        }
+        const line = pts
+          .map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`)
+          .join("");
+        s.append(
+          svg("path", {
+            class: "area",
+            d: `${line}L${X(t1).toFixed(1)} ${Y(0).toFixed(1)}L${X(t0).toFixed(1)} ${Y(0).toFixed(1)}Z`,
+          }),
+          svg("path", { class: "line", d: line }),
+        );
+        const guide = svg("line", { class: "guide", y1: T, y2: H - B });
+        const dot = svg("circle", { class: "dot", r: 4 });
+        s.append(guide, dot);
+        el.append(s);
+
+        s.addEventListener("pointermove", (e) => {
+          const rect = s.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) * W) / (rect.width || W);
+          let best = 0,
+            bestD = Infinity;
+          pts.forEach((p, i) => {
+            const dd = Math.abs(X(p[0]) - px);
+            if (dd < bestD) {
+              bestD = dd;
+              best = i;
+            }
+          });
+          const p = pts[best];
+          const cx = X(p[0]);
+          const cy = Y(p[1]);
+          guide.setAttribute("x1", cx);
+          guide.setAttribute("x2", cx);
+          dot.setAttribute("cx", cx);
+          dot.setAttribute("cy", cy);
+          el.classList.add("hot");
+          const ax = rect.left + (cx * rect.width) / W;
+          const ay = rect.top + (cy * rect.height) / H;
+          showTip(
+            { left: ax, right: ax, top: ay, bottom: ay },
+            {
+              title: `${p[1]} ms`,
+              lines: ["Response time"],
+              foot: `${dateShort(p[0])}, ${timeShort(p[0])}`,
+            },
+          );
+        });
+        s.addEventListener("pointerleave", () => {
+          el.classList.remove("hot");
+          hideTip();
+        });
+        el._w = W;
+        el._redraw = () => drawChart(el, data, range);
+        if (typeof ResizeObserver !== "undefined" && !el._ro) {
+          el._ro = new ResizeObserver(() => {
+            if (el.isConnected && Math.abs(el.clientWidth - (el._w || 0)) > 6) el._redraw?.();
+          });
+          el._ro.observe(el);
+        }
+      }
+
+      function drawDaily(el, daily) {
+        el.replaceChildren();
+        const days = Array.isArray(daily) && daily.length ? daily : Array.from({ length: 90 }, () => null);
+        for (const d of days) {
+          const i = h("i", "tipped");
+          const known = d && d.up !== null && d.up !== undefined;
+          const tone = known ? toneOf(1 - d.up / 100 > 0.00005 ? 1 - d.up / 100 : 0) : "muted";
+          if (known) i.style.setProperty("--c", TONE_COLOR[tone]);
+          i._tip = () =>
+            known
+              ? {
+                  tone,
+                  title: TONE_TITLE[tone],
+                  lines: [`${pct(d.up)} uptime`],
+                  foot: dateShort(d.start),
+                }
+              : {
+                  tone: "muted",
+                  title: "No data",
+                  lines: ["Monitoring hadn’t started yet."],
+                  foot: d ? dateShort(d.start) : "",
+                };
+          el.append(i);
+        }
+      }
+
+      function detailPanel(m) {
+        const root = h("div", "detail");
+        const stats = h("div", "stats");
+        const stat = (label) => {
+          const box = h("div", "stat");
+          const val = h("b", null, "–");
+          box.append(h("small", null, label), val);
+          stats.append(box);
+          return val;
+        };
+        const vUp = stat("UPTIME");
+        const vAvg = stat("AVG LATENCY");
+        const vNow = stat("LATENCY NOW");
+        const tabs = h("div", "tabs mini");
+        tabs.setAttribute("role", "group");
+        tabs.setAttribute("aria-label", "Latency range");
+        for (const r of ["24h", "7d"]) {
+          const b = h("button", null, r);
+          b.type = "button";
+          b.dataset.range = r;
+          b.addEventListener("click", () => {
+            rangeOf.set(m.name, r);
+            root._update();
+          });
+          tabs.append(b);
+        }
+        stats.append(tabs);
+        const chart = h("div", "chart");
+        const daily = h("div", "bars daily");
+        const dScale = h("div", "scale");
+        dScale.append(h("span", null, "90 days ago"), h("span", null, "Today"));
+        root.append(stats, chart, h("div", "detail-title", "DAILY HISTORY"), daily, dScale);
+
+        root._update = () => {
+          const range = rangeOf.get(m.name) || "24h";
+          tabs
+            .querySelectorAll("button")
+            .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
+          const hm = hist?.monitors?.[m.name];
+          vUp.textContent = pct(m.windows[range]?.uptime);
+          vUp.style.color = m.state === "down" ? "var(--down)" : "var(--up)";
+          vAvg.textContent = hm?.[range]?.avgMs ? `${hm[range].avgMs} ms` : "–";
+          vNow.textContent = m.latestMs ? `${m.latestMs} ms` : "–";
+          drawChart(chart, hm?.[range], range);
+          drawDaily(daily, hm?.daily);
+        };
+        return root;
+      }
+
+      // ---- rows and groups ----
       function row(m) {
         const w = m.windows[currentWindow];
         const el = h("div", "row");
-        const head = h("div", "row-head");
+        const open = openMonitors.has(m.name);
+
+        const head = h("button", "row-head");
+        head.type = "button";
+        head.setAttribute("aria-expanded", String(open));
         const meta = h("span", "meta");
         if (m.latestMs) meta.append(h("span", "ms", `${m.latestMs} ms`));
         const state = h("span", "state", LABELS[m.state]);
         state.style.setProperty("--c", COLORS[m.state]);
-        meta.append(state);
+        meta.append(state, chevron());
         head.append(h("span", "name", m.name), meta);
 
         const bars = h("div", "bars");
@@ -509,12 +1113,10 @@
           `${m.name}: ${pct(w.uptime)} uptime over ${WINDOW_TEXT[currentWindow].label}`,
         );
         for (const d of w.bars) {
-          const i = h("i");
+          const i = h("i", "tipped");
           const c = barColor(d);
           if (c) i.style.setProperty("--c", c);
-          i.title = d
-            ? `${barTime(d.start, currentWindow)}: ${d.down ? `down ${fmtDur(d.down)}` : "no downtime"}`
-            : "No data";
+          i._tip = () => barTip(m, d, currentWindow);
           bars.append(i);
         }
 
@@ -529,12 +1131,36 @@
           mid,
           h("span", null, "Now"),
         );
-        el.append(head, bars, scale);
+
+        const panel = detailPanel(m);
+        const detail = collapsible(open, panel);
+        head.addEventListener("click", () => {
+          const now = !openMonitors.has(m.name);
+          if (now) openMonitors.add(m.name);
+          else openMonitors.delete(m.name);
+          head.setAttribute("aria-expanded", String(now));
+          detail.classList.toggle("closed", !now);
+          hideTip();
+          if (now) {
+            panel._update();
+            ensureHistory();
+          }
+        });
+        el._panel = open ? panel : null;
+        el.append(head, bars, scale, detail);
         return el;
+      }
+
+      function groupState(items) {
+        const down = items.filter((m) => m.state === "down").length;
+        if (!down) return { label: "Operational", color: "var(--up)" };
+        if (down === items.length) return { label: "Outage", color: "var(--down)" };
+        return { label: "Partial outage", color: "var(--warn)" };
       }
 
       function renderServices() {
         if (!status) return;
+        hideTip();
         const monitors = status.monitors || [];
         const down = monitors.filter((m) => m.state === "down");
         const hero = $("hero");
@@ -576,14 +1202,58 @@
         sections.forEach((sec) => sec.items.forEach((m) => used.add(m)));
         const rest = monitors.filter((m) => !used.has(m));
         if (rest.length) sections.push({ title: "Other", items: rest });
+        const openPanels = [];
         for (const sec of sections) {
           if (!sec.items.length) continue;
-          const box = h("div", "group");
-          sec.items.forEach((m) => box.append(row(m)));
-          const wrap = h("section");
-          wrap.append(h("h2", null, sec.title), box);
-          groups.append(wrap);
+          const collapsed = collapsedGroups.has(sec.title);
+          const box = h("section", "group");
+          const gs = groupState(sec.items);
+          const head = h("button", "ghead");
+          head.type = "button";
+          head.setAttribute("aria-expanded", String(!collapsed));
+          const st = h("span", "state", gs.label);
+          st.style.setProperty("--c", gs.color);
+          const right = h("span", "meta");
+          right.append(st, chevron());
+          head.append(h("span", "gtitle", sec.title), right);
+
+          const body = h("div", "gbody");
+          for (const m of sec.items) {
+            const r = row(m);
+            if (r._panel) openPanels.push(r._panel);
+            body.append(r);
+          }
+          const wrap = collapsible(!collapsed, body);
+          head.addEventListener("click", () => {
+            const c = !collapsedGroups.has(sec.title);
+            if (c) collapsedGroups.add(sec.title);
+            else collapsedGroups.delete(sec.title);
+            head.setAttribute("aria-expanded", String(!c));
+            wrap.classList.toggle("closed", c);
+            hideTip();
+          });
+          box.append(head, wrap);
+          groups.append(box);
         }
+        // charts need the panel to be in the page so they can measure their width
+        openPanels.forEach((p) => p._update());
+      }
+
+      async function ensureHistory() {
+        if (historyBusy || Date.now() - historyAt < 240_000) return;
+        historyBusy = true;
+        historyAt = Date.now();
+        try {
+          const r = await fetch("/api/history", { cache: "no-store" });
+          if (!r.ok) throw new Error("history unavailable");
+          hist = await r.json();
+          historyFailed = false;
+        } catch {
+          historyFailed = !hist;
+        } finally {
+          historyBusy = false;
+        }
+        renderServices();
       }
 
       // ---- incidents ----
@@ -760,6 +1430,7 @@
           status = s.value;
           renderServices();
           startNextCheckTimer();
+          ensureHistory();
         } else if (!status) {
           $("hero").style.setProperty("--state", "var(--muted)");
           $("headline").textContent = "Status is unavailable";

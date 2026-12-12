@@ -4,14 +4,14 @@
 // monitor URLs and failure details never leave the server.
 
 const API = "https://api.uptimerobot.com/v2/getMonitors";
-const TZ = 6 * 3600;          // days are counted in Bangladesh time (UTC+6)
+export const TZ = 6 * 3600;          // days are counted in Bangladesh time (UTC+6)
 const CACHE_MS = 60_000;      // UptimeRobot free API allows 10 requests/minute
 let cache = { at: 0, body: null };
 
 const STATE = { 0: "paused", 1: "pending", 2: "up", 8: "down", 9: "down" };
 
 // Time windows the page can switch between. Each is split into bars.
-const WINDOWS = {
+export const WINDOWS = {
   "24h": { unit: 3600, count: 24, ratio: 0 },        // 24 hourly bars
   "7d": { unit: 6 * 3600, count: 28, ratio: 1 },     // 28 bars of 6 hours
   "30d": { unit: 86400, count: 30, ratio: 2 },       // 30 daily bars
@@ -36,7 +36,7 @@ function bucketsFor(win, now, created, downs) {
 // UptimeRobot's v2 API reports create_datetime shifted by the account's
 // timezone (e.g. 6 hours "in the future" for a GMT+6 account). Undo that, and
 // never let a monitor's start be later than its first log entry or "now".
-function parseOffsetSec(tz) {
+export function parseOffsetSec(tz) {
   if (typeof tz === "number") return tz * 60;
   const m = /^([+-])?(\d{1,2}):?(\d{2})?$/.exec(String(tz || "").trim());
   return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 3600 + Number(m[3] || 0) * 60) : 0;
