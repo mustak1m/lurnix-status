@@ -126,7 +126,7 @@ section.pane{padding:26px 32px 48px;max-width:760px;width:100%}
         <input id="title" maxlength="120" required placeholder="Payments are failing at checkout">
         <label for="service">Affected service</label>
         <select id="service" required></select>
-        <p class="hint">Matching a monitor’s name hides UptimeRobot’s automatic entry for the same outage.</p>
+        <p class="hint" id="startHint"></p>
         <label>Status</label>
         <div class="chips" data-name="cStatus"></div>
         <div class="until" data-until><label for="cUntil">Maintenance ends</label><input id="cUntil" type="datetime-local"></div>
@@ -160,11 +160,11 @@ section.pane{padding:26px 32px 48px;max-width:760px;width:100%}
 <script>
 const $ = (id) => document.getElementById(id);
 const STATUSES = {
-  investigating: { name: "Investigating", c: "var(--down)", text: "We’re looking into reports that SERVICE isn’t working." },
-  identified: { name: "Identified", c: "var(--down)", text: "We’ve found the cause and are working on a fix." },
-  monitoring: { name: "Monitoring", c: "var(--warn)", text: "A fix is in place. We’re watching to make sure it holds." },
-  resolved: { name: "Resolved", c: "var(--up)", text: "SERVICE is working normally again." },
-  maintenance: { name: "Maintenance", c: "var(--accent)", text: "Planned maintenance. SERVICE may be unavailable for a short time." },
+  investigating: { name: "Investigating", c: "var(--down)", text: "We’re aware that SERVICE isn’t working properly and are looking into it. We’ll post an update here as soon as we know more." },
+  identified: { name: "Identified", c: "var(--down)", text: "We’ve found what’s causing the problem with SERVICE and are working on a fix." },
+  monitoring: { name: "Monitoring", c: "var(--warn)", text: "A fix has been applied and SERVICE is recovering. We’re monitoring it to make sure it stays stable." },
+  resolved: { name: "Resolved", c: "var(--up)", text: "SERVICE is working normally again. Thanks for your patience." },
+  maintenance: { name: "Maintenance", c: "var(--accent)", text: "We’re doing planned maintenance on SERVICE. It may be unavailable for a short time." },
 };
 const KEY = "lurnix-status-admin";
 let pw = null, incidents = [], selected = null, filter = "open";
@@ -204,7 +204,7 @@ function chips(box, form) {
       const ta = form.querySelector("textarea");
       if (!ta.value.trim() || ta.dataset.auto === "1") {
         const svc = form === $("createForm") ? $("service").value : selected?.service;
-        ta.value = s.text.replace("SERVICE", svc && svc !== "Multiple services" ? svc : "the site");
+        ta.value = s.text.replaceAll("SERVICE", svc && svc !== "Multiple services" ? svc : "the site");
         ta.dataset.auto = "1";
       }
     };
@@ -218,13 +218,40 @@ const picked = (name) => document.querySelector(`input[name="${name}"]:checked`)
 function resetForm(form, status) {
   form.reset(); form.querySelector("textarea").dataset.auto = "0";
   const r = form.querySelector(`input[value="${status}"]`); r.checked = true; r.onchange();
+  if (form === $("createForm")) updateStartHint();
 }
+
+// If the chosen service is down right now, the server starts the incident at the time monitoring saw it go down.
+let downSince = new Map();
+function updateStartHint() {
+  const p = $("startHint"); if (!p) return;
+  const svc = $("service").value, st = picked("cStatus");
+  const since = downSince.get(svc);
+  p.textContent = since && st !== "maintenance" && st !== "resolved"
+    ? `${svc} has been down since ${fmt(since)} (from monitoring). The incident will start at that time, not when you publish.`
+    : "The incident will start when you publish.";
+}
+$("createForm").addEventListener("change", updateStartHint);
+// changing the service re-fills the starter message, as long as you haven't edited it yourself
+$("service").addEventListener("change", () => {
+  const ta = $("cMsg"), st = picked("cStatus"), svc = $("service").value;
+  if (st && ta.dataset.auto === "1")
+    ta.value = STATUSES[st].text.replaceAll("SERVICE", svc && svc !== "Multiple services" ? svc : "the site");
+});
 
 // services come from the live monitor list, so names always match
 async function loadServices() {
   let names = ["Lurnix Academy", "Lurnix Academy API", "Video Server", "Payment Gateway (SSLCommerz)", "AI Assistant"];
-  try { const d = await (await fetch("/api/status")).json(); if (d.monitors?.length) names = d.monitors.map((m) => m.name); } catch {}
-  $("service").replaceChildren(...[...names, "Multiple services"].map((n) => el("option", null, n)));
+  downSince = new Map();
+  try {
+    const d = await (await fetch("/api/status")).json();
+    if (d.monitors?.length) names = d.monitors.map((m) => m.name);
+    for (const o of d.outages || []) if (o.ongoing && !downSince.has(o.name)) downSince.set(o.name, o.start);
+  } catch {}
+  $("service").replaceChildren(...[...names, "Multiple services"].map((n) => {
+    const o = el("option", null, downSince.has(n) ? `${n} (down now)` : n); o.value = n; return o;
+  }));
+  updateStartHint();
 }
 
 function renderList() {

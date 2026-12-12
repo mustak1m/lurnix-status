@@ -1,5 +1,6 @@
 // Admin incident API. Protect /api/admin/* with Cloudflare Access.
 // The public endpoint is read-only; this endpoint is the only write path.
+import { loadStatus } from "../../_lib/status-data.js";
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -11,6 +12,21 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 const VALID_STATUSES = new Set([
   "investigating", "identified", "monitoring", "resolved", "maintenance",
 ]);
+
+// If the affected service is down right now, the incident should start when monitoring saw it
+// go down, not when it was published. Returns unix seconds, or null to use "now".
+// Not used for maintenance (planned), resolved (retrospective) or "Multiple services".
+async function detectedStart(env, service, status, now) {
+  if (service === "Multiple services" || status === "maintenance" || status === "resolved") return null;
+  try {
+    const { body } = await loadStatus(env);
+    const outage = (body?.outages || []).find((o) => o.name === service && o.ongoing);
+    const start = Number(outage?.start);
+    return Number.isFinite(start) && start > 0 && start <= now ? start : null;
+  } catch {
+    return null;
+  }
+}
 
 function validateUntil(value) {
   if (value == null || value === "") return null;
@@ -88,17 +104,18 @@ export async function onRequestPost({ request, env }) {
 
       const incidentId = crypto.randomUUID();
       const updateId = crypto.randomUUID();
+      const startedAt = (await detectedStart(env, service, status, now)) ?? now;
       await env.DB.batch([
         env.DB.prepare(
           `INSERT INTO incidents (id, title, service, created_at, updated_at)
            VALUES (?, ?, ?, ?, ?)`
-        ).bind(incidentId, title, service, now, now),
+        ).bind(incidentId, title, service, startedAt, now),
         env.DB.prepare(
           `INSERT INTO incident_updates (id, incident_id, status, message, created_at, until_at)
            VALUES (?, ?, ?, ?, ?, ?)`
-        ).bind(updateId, incidentId, status, message, now, untilAt),
+        ).bind(updateId, incidentId, status, message, startedAt, untilAt),
       ]);
-      return json({ success: true, id: incidentId }, 201);
+      return json({ success: true, id: incidentId, startedAt, fromMonitoring: startedAt !== now }, 201);
     }
 
     if (action === "update") {
