@@ -160,8 +160,7 @@ section.pane{padding:26px 32px 48px;max-width:760px;width:100%}
 <script>
 const $ = (id) => document.getElementById(id);
 const STATUSES = {
-  investigating: { name: "Investigating", c: "var(--down)", text: "We’re aware that SERVICE isn’t working properly and are looking into it. We’ll post an update here as soon as we know more." },
-  identified: { name: "Identified", c: "var(--down)", text: "We’ve found what’s causing the problem with SERVICE and are working on a fix." },
+  investigating: { name: "Down", c: "var(--down)", text: "We’re aware that SERVICE isn’t working properly and are looking into it. We’ll post an update here as soon as we know more." },
   monitoring: { name: "Monitoring", c: "var(--warn)", text: "A fix has been applied and SERVICE is recovering. We’re monitoring it to make sure it stays stable." },
   resolved: { name: "Resolved", c: "var(--up)", text: "SERVICE is working normally again. Thanks for your patience." },
   maintenance: { name: "Maintenance", c: "var(--accent)", text: "We’re doing planned maintenance on SERVICE. It may be unavailable for a short time." },
@@ -276,7 +275,7 @@ function select(id) {
     li.append(el("b", null, s.name), el("p", null, u.message), el("time", null, fmt(u.at) + (u.until ? `, until ${fmt(u.until)}` : "")));
     tl.append(li);
   }
-  const next = { investigating: "identified", identified: "monitoring", monitoring: "resolved" }[latest(selected).status] || latest(selected).status;
+  const next = { investigating: "monitoring", identified: "monitoring", monitoring: "resolved" }[latest(selected).status] || latest(selected).status;
   resetForm($("updateForm"), next === "maintenance" ? "resolved" : next);
 }
 

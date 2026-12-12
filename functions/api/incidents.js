@@ -1,6 +1,8 @@
 // Public, read-only incident feed for the status page.
-// Writes are deliberately handled only by /api/admin/incidents, protected by Cloudflare Access.
+// Writes from people go only through /api/admin/incidents. The one exception is autoResolve(), which
+// records a Resolved update from monitoring data alone; a visitor cannot influence what it writes.
 import { corsHeaders, preflight } from "../_lib/cors.js";
+import { autoResolve } from "../_lib/incident-sync.js";
 
 const json = (body, status = 200, cors = {}) => new Response(JSON.stringify(body), {
   status,
@@ -15,6 +17,7 @@ export const onRequestOptions = ({ request }) => preflight(request);
 
 export async function onRequestGet({ request, env }) {
   const cors = corsHeaders(request);
+  await autoResolve(env); // closes incidents whose service has come back up; writes only what monitoring says
   try {
     const { results: incidentRows } = await env.DB.prepare(
       "SELECT id, title, service FROM incidents ORDER BY created_at DESC"

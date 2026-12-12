@@ -1,6 +1,7 @@
 // Admin incident API. Protect /api/admin/* with Cloudflare Access.
 // The public endpoint is read-only; this endpoint is the only write path.
 import { loadStatus } from "../../_lib/status-data.js";
+import { recoveryTime } from "../../_lib/incident-sync.js";
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
   headers: {
@@ -23,6 +24,19 @@ async function detectedStart(env, service, status, now) {
     const outage = (body?.outages || []).find((o) => o.name === service && o.ongoing);
     const start = Number(outage?.start);
     return Number.isFinite(start) && start > 0 && start <= now ? start : null;
+  } catch {
+    return null;
+  }
+}
+
+// When resolving, use the moment monitoring saw the service come back up (if it has), not "now".
+async function resolvedAt(env, incidentId, service, now) {
+  try {
+    const span = await env.DB.prepare(
+      "SELECT MIN(created_at) AS first_at, MAX(created_at) AS last_at FROM incident_updates WHERE incident_id = ?"
+    ).bind(incidentId).first();
+    const { body } = await loadStatus(env);
+    return recoveryTime(body?.outages, service, span?.first_at, span?.last_at, now);
   } catch {
     return null;
   }
@@ -121,14 +135,15 @@ export async function onRequestPost({ request, env }) {
     if (action === "update") {
       const id = String(body.id || "").trim();
       if (!id) return json({ error: "Incident ID is required." }, 400);
-      const found = await env.DB.prepare("SELECT id FROM incidents WHERE id = ?").bind(id).first();
+      const found = await env.DB.prepare("SELECT id, service FROM incidents WHERE id = ?").bind(id).first();
       if (!found) return json({ error: "Incident not found." }, 404);
+      const at = status === "resolved" ? (await resolvedAt(env, id, found.service, now)) ?? now : now;
 
       await env.DB.batch([
         env.DB.prepare(
           `INSERT INTO incident_updates (id, incident_id, status, message, created_at, until_at)
            VALUES (?, ?, ?, ?, ?, ?)`
-        ).bind(crypto.randomUUID(), id, status, message, now, untilAt),
+        ).bind(crypto.randomUUID(), id, status, message, at, untilAt),
         env.DB.prepare("UPDATE incidents SET updated_at = ? WHERE id = ?").bind(now, id),
       ]);
       return json({ success: true });
