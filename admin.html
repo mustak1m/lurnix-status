@@ -221,7 +221,7 @@ function resetForm(form, status) {
   if (form === $("createForm")) updateStartHint();
 }
 
-// If the chosen service is down right now, the server starts the incident at the time monitoring saw it go down.
+// If the chosen service is down right now, the server starts the incident when monitoring saw it go down.
 let downSince = new Map();
 function updateStartHint() {
   const p = $("startHint"); if (!p) return;
@@ -232,12 +232,6 @@ function updateStartHint() {
     : "The incident will start when you publish.";
 }
 $("createForm").addEventListener("change", updateStartHint);
-// changing the service re-fills the starter message, as long as you haven't edited it yourself
-$("service").addEventListener("change", () => {
-  const ta = $("cMsg"), st = picked("cStatus"), svc = $("service").value;
-  if (st && ta.dataset.auto === "1")
-    ta.value = STATUSES[st].text.replaceAll("SERVICE", svc && svc !== "Multiple services" ? svc : "the site");
-});
 
 // services come from the live monitor list, so names always match
 async function loadServices() {
@@ -248,9 +242,7 @@ async function loadServices() {
     if (d.monitors?.length) names = d.monitors.map((m) => m.name);
     for (const o of d.outages || []) if (o.ongoing && !downSince.has(o.name)) downSince.set(o.name, o.start);
   } catch {}
-  $("service").replaceChildren(...[...names, "Multiple services"].map((n) => {
-    const o = el("option", null, downSince.has(n) ? `${n} (down now)` : n); o.value = n; return o;
-  }));
+  $("service").replaceChildren(...[...names, "Multiple services"].map((n) => el("option", null, n)));
   updateStartHint();
 }
 

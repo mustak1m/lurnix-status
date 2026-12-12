@@ -13,8 +13,8 @@ const VALID_STATUSES = new Set([
   "investigating", "identified", "monitoring", "resolved", "maintenance",
 ]);
 
-// If the affected service is down right now, the incident should start when monitoring saw it
-// go down, not when it was published. Returns unix seconds, or null to use "now".
+// If the affected service is down right now, the incident starts when monitoring saw it go down,
+// not when it was published. Returns unix seconds, or null to use "now".
 // Not used for maintenance (planned), resolved (retrospective) or "Multiple services".
 async function detectedStart(env, service, status, now) {
   if (service === "Multiple services" || status === "maintenance" || status === "resolved") return null;
@@ -115,7 +115,7 @@ export async function onRequestPost({ request, env }) {
            VALUES (?, ?, ?, ?, ?, ?)`
         ).bind(updateId, incidentId, status, message, startedAt, untilAt),
       ]);
-      return json({ success: true, id: incidentId, startedAt, fromMonitoring: startedAt !== now }, 201);
+      return json({ success: true, id: incidentId }, 201);
     }
 
     if (action === "update") {

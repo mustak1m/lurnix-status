@@ -228,14 +228,6 @@
         outline-offset: 1px;
       }
 
-      .inc.is-open {
-        box-shadow: inset 3px 0 0 var(--c);
-      }
-      .inc-sub .live {
-        color: var(--c);
-        font-weight: 500;
-      }
-
       .inc {
         padding: 16px 18px;
       }
@@ -405,7 +397,7 @@
       <div id="groups"></div>
 
       <section>
-        <h2>Incidents</h2>
+        <h2>Past incidents</h2>
         <div id="incidents">
           <div class="group"><div class="empty">Loading…</div></div>
         </div>
@@ -436,7 +428,7 @@
         },
       ];
       const DEFAULT_WINDOW = "24h"; // "24h", "7d" or "30d"
-      const SHOW_AUTO_OUTAGES = false; // true = also list outages nobody wrote up; false = only incidents posted from the admin panel
+      const SHOW_AUTO_OUTAGES = false; // false = list only incidents posted from the admin panel
 
       const WINDOW_TEXT = {
         "24h": { label: "the last 24 hours", from: "24 hours ago" },
@@ -509,15 +501,6 @@
           : sec < 3600
             ? `${Math.round(sec / 60)} min`
             : `${(sec / 3600).toFixed(1)} h`;
-      const fmtSpan = (sec) => {
-        const m = Math.max(0, Math.round(sec / 60));
-        if (m < 1) return "under a minute";
-        if (m < 60) return `${m} min`;
-        const hrs = Math.floor(m / 60);
-        if (hrs < 24) return m % 60 ? `${hrs} h ${m % 60} min` : `${hrs} h`;
-        const d = Math.floor(hrs / 24);
-        return hrs % 24 ? `${d} d ${hrs % 24} h` : `${d} d`;
-      };
       const pct = (n) =>
         Number.isFinite(n) ? `${n >= 99.995 ? "100" : n.toFixed(2)}%` : "–";
       const h = (tag, cls, text) => {
@@ -680,15 +663,6 @@
           minute: "2-digit",
         });
       const when = (s) => `${dayTitle(s)}, ${clock(s)}`;
-      // An incident is "open" until its latest update is Resolved (maintenance also ends at its end time).
-      const isOpen = (latest) => {
-        if (latest.status === "resolved") return false;
-        if (latest.status === "maintenance") {
-          const end = latest.until ? toSec(latest.until) : latest.at + 86400;
-          return Date.now() / 1000 <= end;
-        }
-        return true;
-      };
 
       function incidentItems() {
         const items = incidents
@@ -696,15 +670,7 @@
             const ups = [...(inc.updates || [])]
               .map((u) => ({ ...u, at: toSec(u.at) }))
               .sort((a, b) => b.at - a.at);
-            return (
-              ups.length && {
-                kind: "written",
-                inc,
-                ups,
-                at: ups[0].at,
-                open: isOpen(ups[0]),
-              }
-            );
+            return ups.length && { kind: "written", inc, ups, at: ups[0].at };
           })
           .filter(Boolean);
 
@@ -721,36 +687,22 @@
             if (!covered) items.push({ kind: "auto", o, at: o.start });
           }
         }
-        // Ongoing incidents first, then newest activity first.
-        return items.sort(
-          (a, b) => (b.open === true) - (a.open === true) || b.at - a.at,
-        );
+        return items.sort((a, b) => b.at - a.at);
       }
 
-      function writtenCard({ inc, ups, open }) {
+      function writtenCard({ inc, ups }) {
         const latest = ups[0];
         const style =
           INCIDENT_STYLE[latest.status] || INCIDENT_STYLE.investigating;
-        const el = h("article", open ? "inc is-open" : "inc");
-        el.style.setProperty("--c", style.color);
+        const el = h("article", "inc");
         const head = h("div", "inc-head");
         const titles = h("div");
         titles.append(h("h3", null, inc.title));
         const first = ups[ups.length - 1].at;
-        const sub = h(
-          "div",
-          "inc-sub",
-          [inc.service, `Started ${when(first)}`].filter(Boolean).join(" · "),
-        );
-        if (latest.status === "resolved" && ups.length > 1) {
-          sub.append(` · lasted ${fmtSpan(latest.at - first)}`);
-        } else if (open && latest.status === "maintenance") {
-          if (latest.until) sub.append(` · until ${clock(toSec(latest.until))}`);
-        } else if (open) {
-          const now = Math.floor(Date.now() / 1000);
-          sub.append(h("span", "live", ` · ongoing for ${fmtSpan(now - first)}`));
-        }
-        titles.append(sub);
+        const sub = [inc.service, dayTitle(first)];
+        if (latest.status === "resolved" && ups.length > 1)
+          sub.push(`lasted ${fmtDur(latest.at - first)}`);
+        titles.append(h("div", "inc-sub", sub.filter(Boolean).join(", ")));
         const pill = h(
           "span",
           "pill",
@@ -807,7 +759,7 @@
         const items = incidentItems();
         const list = h("div", "group");
         if (!items.length)
-          list.append(h("div", "empty", "No incidents reported."));
+          list.append(h("div", "empty", "No incidents in the last 30 days."));
         for (const it of items.slice(0, shown))
           list.append(it.kind === "written" ? writtenCard(it) : autoLine(it));
         box.append(list);
