@@ -1,14 +1,20 @@
 // Public, read-only incident feed for the status page.
 // Writes are deliberately handled only by /api/admin/incidents, protected by Cloudflare Access.
-const json = (body, status = 200) => new Response(JSON.stringify(body), {
+import { corsHeaders, preflight } from "../_lib/cors.js";
+
+const json = (body, status = 200, cors = {}) => new Response(JSON.stringify(body), {
   status,
   headers: {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    ...cors,
   },
 });
 
-export async function onRequestGet({ env }) {
+export const onRequestOptions = ({ request }) => preflight(request);
+
+export async function onRequestGet({ request, env }) {
+  const cors = corsHeaders(request);
   try {
     const { results: incidentRows } = await env.DB.prepare(
       "SELECT id, title, service FROM incidents ORDER BY created_at DESC"
@@ -36,9 +42,9 @@ export async function onRequestGet({ env }) {
       title: row.title,
       service: row.service,
       updates: updatesByIncident.get(row.id) || [],
-    })));
+    })), 200, cors);
   } catch (error) {
     console.error("Public incident feed failed:", String(error?.message || error));
-    return json({ error: "Incident history is temporarily unavailable." }, 500);
+    return json({ error: "Incident history is temporarily unavailable." }, 500, cors);
   }
 }
